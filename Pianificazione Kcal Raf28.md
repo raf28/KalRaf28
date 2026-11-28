@@ -1,12 +1,12 @@
 # Pianificazione KalRaf28
 
-*Documento ricostruito il 25/11/2026 dal codice del repository e dalle decisioni prese durante lo sviluppo. Aggiornato alla versione 391 (29/11/2026).*
+*Documento ricostruito il 25/11/2026 dal codice del repository e dalle decisioni prese durante lo sviluppo. Aggiornato alla versione 392 (29/11/2026).*
 
 ---
 
 ## 🔁 PROMPT DI RIPRESA (da incollare in una nuova chat)
 
-> Sto sviluppando **Kcal** (nome del repository e del progetto: **KalRaf28**; titolo interno "Diario Calorie"), una web app personale per contare kcal e macronutrienti usando l'API di Gemini. È online su **https://raf28.github.io/KalRaf28** ed è pubblicata dal repository GitHub **raf28/KalRaf28**: è tutta in un unico file `index.html` (HTML + CSS + JavaScript, nessun framework e nessun server), più `manifest.webmanifest`, `sw.js` (service worker), `privacy.html`, la cartella `icone/` e questo documento (`Pianificazione Kcal Raf28.md`). La versione attuale è la **391**.
+> Sto sviluppando **Kcal** (nome del repository e del progetto: **KalRaf28**; titolo interno "Diario Calorie"), una web app personale per contare kcal e macronutrienti usando l'API di Gemini. È online su **https://raf28.github.io/KalRaf28** ed è pubblicata dal repository GitHub **raf28/KalRaf28**: è tutta in un unico file `index.html` (HTML + CSS + JavaScript, nessun framework e nessun server), più `manifest.webmanifest`, `sw.js` (service worker), `privacy.html`, la cartella `icone/` e questo documento (`Pianificazione Kcal Raf28.md`). La versione attuale è la **392**.
 >
 > Gestisco il progetto **dallo smartphone** (Google Pixel 8, Chrome Android). Claude ha l'accesso in scrittura al repository (app GitHub "Claude" installata su KalRaf28) e può pubblicare direttamente le modifiche; in alternativa le carico io con "Add files via upload". In quel caso voglio sempre **il file `index.html` completo**, pronto da caricare, mai pezzi di codice da incollare a mano. A ogni modifica il numero di versione va aumentato di uno in fondo alla pagina Impostazioni ("Versione App: NN") e il commit si chiama "vNN: descrizione breve".
 >
@@ -55,7 +55,7 @@ KalRaf28 è un diario alimentare personale. Al posto di contare le calorie nelle
 - **Mai spese extra per l'API** oltre all'abbonamento.
 - In futuro forse un'APK.
 
-## 3. Come funziona oggi (v391): sezioni
+## 3. Come funziona oggi (v392): sezioni
 
 La barra in basso ha 5 voci: **Diario · Alimenti · Ricette · Storico · Impostazioni** (Preimpostati tolto nella v53). La voce attiva è evidenziata con una pillola verde `#2f8f5c`.
 
@@ -502,6 +502,7 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
   - **v277:** ordine dei pasti più sicuro per quelli salvati tra la v273 e la v275 (con l'ora ma senza data): il loro giorno è quello di apertura della giornata, o il successivo se l'ora viene prima dell'apertura, invece della regola fissa delle 4:00. Provato con l'orologio simulato alle 18:00: colazione 08:00, spuntino 10:30, spuntino 16:00 nell'ordine giusto.
   - **v278: sezione Ricette con la grafica degli Alimenti.** Testata con titolo e conteggio ("N salvate"), ricerca "Cerca una ricetta", elenco alfabetico con le lettere, pillole, frecce e pillola "Aggiungi Ricetta" con il +, identici agli Alimenti in chiaro e in scuro (62 regole CSS duplicate per `#v-ricette`; `alimSticky()` / `alimStuck()` valgono per entrambe le sezioni). Il + apre la finestra "Aggiungi Ricetta" con Annulla e Salva disattivato. Tolte la barra Ricettario / Crea Ricetta e la vecchia chat. Nella finestra degli Alimenti il titolo ora è "Aggiungi Alimento" (e "Modifica Alimento").
   - **v375:** **Modalità scura: il bordino sottilissimo (1 px) è bianco `#fff` ovunque** (Impostazioni: campi numerici, chiave API e tendine; finestre «vuote»; bolle di risposta dell'IA nelle chat; Aggiungi/Modifica Alimento; nome della ricetta nascosto). **In chiaro resta verde `#2c6a49`.** Aggiorna lo standard «bordino sottilissimo»: chiaro verde #2c6a49, scuro bianco #fff, sempre 1 px.
+  - **v392:** **Dettatura: il campo scorre sempre in fondo.** Con il microfono il campo di scrittura (Diario e tutti i campi con dettatura: chat di Aggiungi Alimento e delle Ricette) restava in cima dopo le 3 righe e non si vedevano le ultime parole dette; ora, a ogni parola riconosciuta, il cursore va in fondo e il campo mostra le ultime righe, come quando si scrive (`dictate()`). Verificato con un riconoscimento vocale simulato (prima `scrollTop` 0, ora in fondo).
   - **v391:** **Etichette «Aggiunto:» / «Rimosso:» / «Modificato:» in grassetto** nelle conferme dell'IA (Diario e Ricette, chiaro e scuro), prompt aggiornati per usare solo queste tre parole; **AUTO legge di seguito nuvoletta e tabelle** della stessa risposta. Verificato con Playwright e lettura simulata (ordine corretto, Pausa ferma la catena).
   - **v390:** **Risposte dell'IA con tabelle:** testo nella nuvoletta standard con Ascolta/Pausa/AUTO dentro; tabelle sotto (Lista alimenti del Diario; Ricetta, Note e 1 Porzione nella chat delle ricette) con i propri Ascolta/Pausa/AUTO dentro la cornice, ognuno legge solo la sua tabella; spazio tra nuvoletta e tabelle e tra le tabelle uguale a quello tra i messaggi della chat. Chiaro e scuro, verificato con Playwright e con la lettura simulata.
   - **v389:** **Minimo dei testi piccoli a 15 px** in tutta l'app, chiaro e scuro (66 regole portate da 11–14,5 px a 15 px: macro nelle tabelle, etichette di fonte, «per porzione», quantità, ora del pasto, data, sottotitoli dei tasti, scritte d'aiuto, segnaposto); barra in basso da 12,5 a 13 px; eccezioni descritte in 3.17 (legenda Storico, «zuccheri/saturi» nella testata, chat di Aggiungi Alimento). Verificato con anteprime Playwright di Diario, Alimenti, Ricette, Storico, Impostazioni e Aggiungi Alimento.
@@ -616,7 +617,7 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
   - Altri ritocchi della giornata (v64–v79): icone del composer in cerchi verde scuro, voce attiva della barra in basso con pillola verde, pulsanti in modalità chiara nello stesso verde, testi di aiuto con le parti in grassetto, tolti i bordi rossi.
 
 
-**Stato:** online, **app finita e collaudata (29/11/2026, v391)**. Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
+**Stato:** online, **app finita e collaudata (29/11/2026, v392)**. Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
 
 ---
 
@@ -627,7 +628,7 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
 ## ✅ COSE DA FARE
 
 ### Da implementare
-**Da fare per concludere (stato v391, 29/11/2026; da provare anche le nuvolette e gli Ascolta nelle tabelle della v390 e le etichette in grassetto e la lettura a catena della v391 con Gemini vero; da provare sul telefono: caratteri a 15 px, regole dell'IA su nome, spruzzi e prodotti diversi):** l'**uniformità dei caratteri è stata applicata nella v389** (minimo 15 px, vedi 3.17): resta da guardarla sul telefono e correggere eventuali punti che non tornano, con un ultimo ricontrollo generale; la coerenza grafica della modalità scura è conclusa (decisione dell'utente). Poi, se si vorrà, la rotazione.
+**Da fare per concludere (stato v392, 29/11/2026; da provare la dettatura lunga con il microfono vero; da provare anche le nuvolette e gli Ascolta nelle tabelle della v390 e le etichette in grassetto e la lettura a catena della v391 con Gemini vero; da provare sul telefono: caratteri a 15 px, regole dell'IA su nome, spruzzi e prodotti diversi):** l'**uniformità dei caratteri è stata applicata nella v389** (minimo 15 px, vedi 3.17): resta da guardarla sul telefono e correggere eventuali punti che non tornano, con un ultimo ricontrollo generale; la coerenza grafica della modalità scura è conclusa (decisione dell'utente). Poi, se si vorrà, la rotazione.
 
 **Da controllare (aggiunte il 28/11/2026, v362):**
 - ~~**Standard minimo dei caratteri piccoli e coerenza dei caratteri più grossi (modalità chiara):** stabilire una grandezza minima per i testi piccoli (oggi nell'app ce ne sono di 12,5, 13, 14, 14,5, 15 px: per esempio «per 1 galletta», le etichette «(valore sicuro)», i sottotitoli dei tasti) e verificare che i testi più grossi (16, 16,5, 17 px) siano coerenti tra loro in tutta l'app, non solo in Impostazioni, nelle pillole aperte, nelle finestre vuote e nelle info. Poi applicare lo standard a ogni sezione.~~ **Fatto nella v389 (minimo 15 px).**

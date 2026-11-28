@@ -1287,7 +1287,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 391</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 392</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2449,7 +2449,7 @@ function dictate(ta,btn,onEnd){if(!ta||!btn)return;btn.onclick=e=>{e.preventDefa
   ttsInterrupt();
   const r=new SR();rec=r;r.lang='it-IT';r.interimResults=true;r.continuous=true;
   const base=ta.value?ta.value.replace(/\s*$/,' '):'';
-  r.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=base+t;ta.dispatchEvent(new Event('input'))};
+  r.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=base+t;ta.dispatchEvent(new Event('input'));/* v392: con la dettatura il campo mostra sempre le ultime righe, come quando si scrive */try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}ta.scrollTop=ta.scrollHeight;requestAnimationFrame(()=>{ta.scrollTop=ta.scrollHeight})};
   r.onerror=ev=>{if(ev.error==='not-allowed')toast('Consenti l\'uso del microfono a Chrome per dettare')};
   r.onend=()=>{if(rec===r)rec=null;btn.classList.remove('rec');if(onEnd)onEnd();autoAfterMic(ta)};
   try{r.start();btn.classList.add('rec')}catch(err){rec=null;toast('Impossibile avviare il microfono')}
