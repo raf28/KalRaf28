@@ -1162,6 +1162,10 @@ html:not(.lightmode) .recsheet .rname::placeholder{color:#fff;opacity:1}
 /* v255/v266: solo modalità chiara, pillole di Alimenti e Storico: rilievo medio con filo in basso sfocato e luce diagonale: bianco pieno fino al 10%, poi sfumatura lunga fino a #d6e0da sul bordo destro, senza ombra esterna */
 html.lightmode #v-alimenti details.food:not([open]),html.lightmode #v-storico details.hday:not([open]){background:linear-gradient(115deg,#fff 0,#fff 10%,#fbfcfb 20%,#f5f8f6 32%,#eef3f0 45%,#e7eee9 58%,#e0e8e3 72%,#dae4de 86%,#d6e0da 100%)!important;box-shadow:inset 0 -3px 3px -1px rgba(31,77,53,.14),inset 0 2px 2px rgba(255,255,255,.95)!important}
 html.lightmode #v-ricette details.food:not([open]){background:linear-gradient(115deg,#fff 0,#fff 10%,#fbfcfb 20%,#f5f8f6 32%,#eef3f0 45%,#e7eee9 58%,#e0e8e3 72%,#dae4de 86%,#d6e0da 100%)!important;box-shadow:inset 0 -3px 3px -1px rgba(31,77,53,.14),inset 0 2px 2px rgba(255,255,255,.95)!important}
+/* v390: risposta dell'IA con tabella: nuvoletta standard + tabelle sotto, staccate come i messaggi della chat (stesso gap) */
+.chat .msg.a.rsumw{display:flex;flex-direction:column;align-items:flex-start;gap:inherit}
+.chat .msg.a.rsumw>.abub{margin:0!important;max-width:88%}
+.chat .msg.a.rsumw>.mbox{margin:0!important;align-self:stretch;width:auto}
 </style>
 </head>
 <body>
@@ -1283,7 +1287,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 389</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 390</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1703,7 +1707,7 @@ async function runMeal(key,text,photo){
     else meal.chat.push({role:'a',text:out.reply||'',ans:!!out.domanda,tot:sum(meal.items),list:meal.items.map(i=>({n:i.nome,q:i.quantita,k:i.kcal,miss:KEYS.slice(1).filter(k=>i[k]===null||i[k]===undefined)}))});
   }catch(e){const rid='r'+Date.now();ui.retry[rid]={kind:'meal',key,text,photo};meal.chat.push({role:'a',text:e.message,err:true,rid,rtext:text})}
   ui.busy=false;save();render();
-  {const k2=keyOf(meal)||key;const last=meal.chat[meal.chat.length-1];if(last&&!last.err&&ui.view==='diario'&&ui.meal===k2)autoSpeak('#mealChat [data-say="'+(meal.chat.length-1)+'"]')}
+  {const k2=keyOf(meal)||key;const last=meal.chat[meal.chat.length-1];if(last&&!last.err&&ui.view==='diario'&&ui.meal===k2)autoSpeak('#mealChat [data-say="'+(meal.chat.length-1)+'"],#mealChat [data-say^="'+(meal.chat.length-1)+':"]')}
 }
 async function sendRec(text,photo){
   S.recChat.push({role:'u',text,photo:!!photo});resetComposer();
@@ -1866,16 +1870,15 @@ function mealBoxHTML(items,name,edit,tix,ora,data,opt){opt=opt||{};if(!items||!i
     (tix!=null&&('speechSynthesis' in window)?'<div class="mtts">'+ttsHTML(tix)+'</div>':'')}
 function msgHtml(m,ix){
   if(m.role==='u')return`<div class="msg u">${m.photo?'<span class="chip">foto</span><br>':''}${esc(m.text)}</div>`;
-  let h=`<div class="msg a${m.err?' e':''}${(m.tot||m.box)&&!m.err?' rsumw':''}">`;
-  if(m.tot&&!m.err){
-    if(m.ans&&m.text)h+=`<div class="ansx">${md(m.text)}</div>`;
-    const B=ui.box||{items:[],name:'pasto',edit:false};
-    h+=`<div class="card mbox">${mealBoxHTML(B.items,B.name,B.edit,ix,B.ora,B.data)}</div>`;
-  }else{h+=md(m.text);if(m.box&&!m.err){const B=ui.box||{items:[],name:'pasto',edit:false};h+=`<div class="card mbox mauto">${mealBoxHTML(B.items,B.name,B.edit,null,B.ora,B.data)}</div>`}}
+  const sp='speechSynthesis' in window;
+  /* v390: risposta con tabella: il testo sta nella sua nuvoletta (con Ascolta/Pausa/AUTO dentro) e la tabella sotto, con i suoi tasti dentro la cornice */
+  if((m.tot||m.box)&&!m.err){const B=ui.box||{items:[],name:'pasto',edit:false},txt=m.tot?(m.ans&&m.text?m.text:''):m.text;
+    return`<div class="msg a rsumw">${txt?`<div class="msg a abub">${md(txt)}${sp?ttsHTML(ix):''}</div>`:''}<div class="card mbox">${mealBoxHTML(B.items,B.name,B.edit,sp?ix+':t':null,B.ora,B.data)}</div></div>`}
+  let h=`<div class="msg a${m.err?' e':''}">`+md(m.text);
   if(m.ricetta){const t=sum(m.ricetta.ingredienti);const saved=S.recipes.some(r=>r.src===m.ts);
     h+=`<div class="rc"><b>${esc(m.ricetta.nome)}</b><div class="m">Per porzione: ${f0(t.kcal)} kcal · ${mline(t)}</div><div class="row"><button class="btn sm ghost" data-saverec="${ix}" ${saved?'disabled':''}>${saved?'Salvata':'Salva nel ricettario'}</button></div></div>`}
   if(m.err&&m.rid)h+=`<div class="tts"><button class="tb" data-retry="${ix}">↻ Riprova</button></div>`;
-  if(!m.err&&!(m.tot&&!m.err)&&('speechSynthesis' in window))h+=ttsHTML(ix);
+  if(!m.err&&sp)h+=ttsHTML(ix);
   return h+'</div>';
 }
 function renderRec(){
@@ -2108,21 +2111,21 @@ const recTitle=d=>`Ricetta<br>${recNm(d)}<br>Totale kcal e macro${(d.nome||'').t
 /* v295: tre cornici distinte. Ricetta: com'era; Note: gialla (quella di «valore generico»), titolo «Note» + nome; 1 porzione: verde di «Nuova Giornata Alimentare», titolo «1 porzione» in verde, «Totale kcal e macro», nome in verde */
 /* v296: le note come elenco, una per riga, nello stile della tabella della ricetta; nell'editor e in chat ogni nota ha la X verde (con conferma) */
 const recNoteLines=d=>String(d.note||'').split('\n').map(x=>x.trim()).filter(Boolean);
-const recNoteBox=(d,edit)=>{const L=recNoteLines(d);return L.length?`<div class="card mbox rnotebox"><div class="lt">Note<br>${recNm(d)}</div>${L.map((t,i)=>`<div class="it rnit${edit?'':' ro'}"><div class="n">${esc(t)}</div>${edit?`<button class="x" data-rndel="${i}" aria-label="Elimina nota">×</button>`:''}</div>`).join('')}</div>`:''};
+const recNoteBox=(d,edit,tix)=>{const L=recNoteLines(d);return L.length?`<div class="card mbox rnotebox"><div class="lt">Note<br>${recNm(d)}</div>${L.map((t,i)=>`<div class="it rnit${edit?'':' ro'}"><div class="n">${esc(t)}</div>${edit?`<button class="x" data-rndel="${i}" aria-label="Elimina nota">×</button>`:''}</div>`).join('')}${tix!=null?'<div class="mtts">'+ttsHTML(tix)+'</div>':''}</div>`:''};
 /* v284: tabelle in chat su richiesta (sempre aggiornate): «totale», «porzione», «note», una o più */
-function recShowHTML(m,d){if(!m.show||!m.show.length||m.err)return'';let h='';
+function recShowHTML(m,d,i){const sp=i!=null&&('speechSynthesis' in window);if(!m.show||!m.show.length||m.err)return'';let h='';
   /* v303: con 1 porzione la porzione coincide con la ricetta: al posto del riquadro «1 porzione» si mostra il totale */
   const one=(+d.porzioni||1)<=1,sw=one&&m.show.includes('porzione')&&!m.show.includes('totale')?[...m.show,'totale']:m.show;m={...m,show:sw};
-  if(m.show.includes('totale')&&d.items.length)h+=`<div class="card mbox">${mealBoxHTML(d.items,'ricetta',true,null,null,null,{title:recTitle(d),sumLabel:'Totale kcal RICETTA',delAttr:'data-rdel'})}</div>`;
-  if(m.show.includes('note')&&(d.note||'').trim())h+=recNoteBox(d,true);
-  if(m.show.includes('porzione')&&d.items.length&&!one)h+=`<div class="card mbox rpor1">${porzBox(d.items,d.porzioni,d)}</div>`;
+  if(m.show.includes('totale')&&d.items.length)h+=`<div class="card mbox">${mealBoxHTML(d.items,'ricetta',true,sp?i+':rt':null,null,null,{title:recTitle(d),sumLabel:'Totale kcal RICETTA',delAttr:'data-rdel'})}</div>`;
+  if(m.show.includes('note')&&(d.note||'').trim())h+=recNoteBox(d,true,sp?i+':rn':null);
+  if(m.show.includes('porzione')&&d.items.length&&!one)h+=`<div class="card mbox rpor1">${porzBox(d.items,d.porzioni,d)}${sp?'<div class="mtts">'+ttsHTML(i+':rp')+'</div>':''}</div>`;
   return h}
 function recBodyHTML(){const d=RD;
   /* v284: in alto, una volta sola: totale della ricetta, poi le note (se ci sono), poi la singola porzione */
   return(d.items.length?`<div class="card mbox">${mealBoxHTML(d.items,'ricetta',true,null,null,null,{title:recTitle(d),sumLabel:'Totale kcal RICETTA',delAttr:'data-rdel'})}</div>
     ${recNoteBox(d,true)}${d.porzioni>1?`<div class="card mbox rpor1">${porzBox(d.items,d.porzioni,d)}</div>`:''}`
     :`<div class="card"><p class="rmiss" style="margin:0">${d.nome.trim()?'':'* Manca il nome della ricetta<br>'}* Serve inserire almeno un alimento nella lista</p></div><div class="card"><div class="empty"><b>Il nome della ricetta e almeno un alimento in lista sono obbligatori per poterla salvare.</b><br><br>Scrivi o detta <b>il Nome della Ricetta</b>, gli <b>ingredienti con le quantità</b> e in quante <b>porzioni</b> si divide: l'Intelligenza Artificiale calcola kcal e Macro del totale e di una singola porzione.<br><br>Puoi anche <b>chiedere consigli</b> all'Intelligenza Artificiale su ingredienti, quantità, abbinamenti e sostituzioni: le domande non cambiano la ricetta.<br><br>Cotture, tempi e accortezze vengono <b>riconosciuti e messi nelle note</b> da soli; puoi anche dire «<b>Aggiungi alle note…</b>».<br>Le singole note compaiono qui sotto, nella sezione apposita, una per riga, e possono essere eliminate con la X.<br><br>Le <b>Tabelle Riassuntive</b> con la lista degli ingredienti <b>della Ricetta</b>, <b>delle Note</b> e dei valori nutrizionali e dei macro <b>di una Porzione</b> possono essere richiamate dalla chat.</div></div>${recNoteBox(d,true)}`)
-   +`<div class="chat" id="rChat">${d.chat.map((m,i)=>m.role==='u'?`<div class="msg u">${esc(m.text)}</div>`:`<div class="msg a${m.err?' e':''}${m.show&&m.show.length?' rsumw':''}">${md(m.text)}${recShowHTML(m,d)}${m.prop&&!m.propDone?`<div class="row" style="margin:8px 0 2px"><button class="btn bdef new" data-rprop="${i}">Aggiungi alla<br>ricetta</button></div>`:m.prop&&m.propDone?'<p class="hm" style="margin:6px 0 0;font-size:15px">✓ Aggiunto alla ricetta</p>':''}${!m.err&&('speechSynthesis' in window)?ttsHTML(i):''}</div>`).join('')}${d.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':''}</div>`}
+   +`<div class="chat" id="rChat">${d.chat.map((m,i)=>m.role==='u'?`<div class="msg u">${esc(m.text)}</div>`:(()=>{const tb=recShowHTML(m,d,i),bub=`<div class="msg a${m.err?' e':''}${tb?' abub':''}">${md(m.text)}${m.prop&&!m.propDone?`<div class="row" style="margin:8px 0 2px"><button class="btn bdef new" data-rprop="${i}">Aggiungi alla<br>ricetta</button></div>`:m.prop&&m.propDone?'<p class="hm" style="margin:6px 0 0;font-size:15px">✓ Aggiunto alla ricetta</p>':''}${!m.err&&('speechSynthesis' in window)?ttsHTML(i):''}</div>`;return tb?`<div class="msg a rsumw">${bub}${tb}</div>`:bub})()).join('')}${d.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':''}</div>`}
 function recEditor(r){RD=r?JSON.parse(JSON.stringify(r)):{id:null,nome:'',porzioni:1,items:[],note:'',chat:[]};RD.tmp='n'+Date.now();RD.porzioni=Math.min(99,Math.max(1,Math.round(+RD.porzioni||1)));
   if(!RD.items){/* ricette vecchie: ingredienti salvati per porzione → quantità dell'intera ricetta */RD.items=(RD.ingredienti||[]).map(i=>{const o={...i};KEYS.forEach(k=>{if(o[k]!=null)o[k]=o[k]*RD.porzioni});return o})}RD.chat=RD.chat||[];RD.busy=false;RD.base=JSON.stringify([RD.nome,RD.porzioni,RD.items,RD.note,RD.chat.length]);
   sheet(`<div class="rsh"><h3>${r?'Modifica Ricetta':'Aggiungi Ricetta'}</h3>
@@ -2216,7 +2219,7 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
   if(NOTE_CMD.test(text)){try{const o=await geminiRicetta(SYS_RNOTE,[{role:'user',parts:[{text:`Note attuali:\n${d.note||'(nessuna)'}\n\nMessaggio dell'utente: ${text}`}]}],SCHEMA_RNOTE);
       d.note=String(o.note||d.note||'');d.chat.push({role:'a',text:(o.reply||'Note aggiornate.'),show:['note']})}
     catch(e){d.chat.push({role:'a',text:e.message,err:true})}
-    d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"]');return}
+    d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
   const hist=histOf(d.chat.slice(0,-1));
   const cur={role:'user',parts:[{text:`Nome attuale: ${d.nome||'(vuoto)'}. Porzioni attuali: ${d.porzioni}.\nNote attuali: ${d.note||'(nessuna)'}\nLista attuale degli ingredienti dell'intera ricetta (JSON): ${JSON.stringify(d.items)}${foodsCtx()}\n\nMessaggio dell'utente: ${text}`}]};
   try{const out=await geminiRicetta(SYS_RICETTA,toContents(hist,cur),SCHEMA_RICETTA);
@@ -2237,7 +2240,7 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
       const msg={role:'a',text:txt,show:sh};if(prop)msg.prop=prop;d.chat.push(msg)}
   }catch(e){d.chat.push({role:'a',text:e.message,err:true})}
   d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);
-  const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"]')}
+  const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]')}
 function recSave(){if(!RD)return;if(!RD.nome.trim()){toastErr('Manca il nome della ricetta');return}if(!RD.items.length){toastErr('Serve inserire almeno un alimento nella lista');return}const d=RD,n=d.porzioni;
   const per=d.items.map(i=>{const o={...i};KEYS.forEach(k=>{if(o[k]!=null)o[k]=o[k]/n});return o});
   const rec={id:d.id||('r'+Date.now()),nome:d.nome.trim(),porzioni:n,items:d.items,ingredienti:per,note:d.note||'',chat:d.chat.filter(m=>!m.err).slice(-60),ts:Date.now()};
@@ -2327,6 +2330,17 @@ $('#pills').addEventListener('click',e=>{const b=e.target.closest('[data-pill]')
 });
 /* lettura ad alta voce */
 const TTS={key:null,len:0,chunks:[],idx:0,pos:0,playing:false,tok:0};
+/* v390: ogni nuvoletta e ogni tabella ha il suo Ascolta: «N» = testo della risposta, «N:t» = tabella del pasto, «N:rt/rn/rp» = ricetta, note, 1 porzione */
+const svIx=s=>/^\d+$/.test(String(s))?+s:String(s);
+function macroSay(T){const n=k=>fk(k,T[k]||0).replace('.',',');return`Carboidrati ${n('carboidrati')} grammi, di cui zuccheri ${n('zuccheri')}. Proteine ${n('proteine')} grammi. Grassi ${n('grassi')} grammi, di cui saturi ${n('saturi')}. Fibre ${n('fibre')} grammi. Sale ${n('sale')} grammi.`}
+function sayText(ix,m){if(ix==='box')return speechText(m);const part=String(ix).split(':')[1]||'';
+  if(!part)return speechText(Object.assign({},m,{tot:null}));
+  if(part==='t')return speechText({role:'a',text:'',tot:{}});
+  const d=recOpen()?RD:null;if(!d)return'';const nm=(d.nome||'').trim(),it=d.items||[],P=Math.max(1,+d.porzioni||1);
+  if(part==='rt'){const T=sum(it);return`Ricetta${nm?' '+nm:''}, ${P} ${P===1?'porzione':'porzioni'}. Ingredienti: `+it.map(i=>i.nome+(i.quantita?', '+String(i.quantita).replace(/\bg\b/g,'grammi'):'')+(i.kcal!=null?', '+f0(i.kcal)+' chilocalorie':'')).join('; ')+`. Totale della ricetta: ${f0(T.kcal)} chilocalorie. `+macroSay(T)}
+  if(part==='rn')return'Note'+(nm?' di '+nm:'')+': '+recNoteLines(d).join('. ')+'.';
+  if(part==='rp'){const T=sum(it),p={};KEYS.forEach(k=>p[k]=T[k]==null?null:T[k]/P);return`Una porzione${nm?' di '+nm:''}: ${f0(p.kcal)} chilocalorie. `+macroSay(p)}
+  return''}
 function speechText(m){
   const plain=x=>String(x||'').replace(/\*\*/g,'').replace(/[•–]/g,'');
   let t=m.tot&&!m.err?'':plain(m.text)+'. ';
@@ -2360,7 +2374,7 @@ function ttsChunks(t){const out=[];
     const w=seg.trim().split(/\s+/).filter(Boolean);for(let i=0;i<w.length;i+=12)out.push(w.slice(i,i+12).join(' '))})});
   return out.filter(x=>/[\p{L}\p{N}]/u.test(x))}
 function ttsMark(){document.querySelectorAll('.tts .tb.on:not([data-autoread])').forEach(x=>x.classList.remove('on'));
-  document.querySelectorAll('[data-say]').forEach(b=>{const sv=b.dataset.say,st=ttsState(sv==='box'?sv:+sv);if(st==='play')b.classList.add('on');const p=b.parentNode.querySelector('[data-pause]');if(p&&st==='pause')p.classList.add('on')})}
+  document.querySelectorAll('[data-say]').forEach(b=>{const sv=b.dataset.say,st=ttsState(svIx(sv));if(st==='play')b.classList.add('on');const p=b.parentNode.querySelector('[data-pause]');if(p&&st==='pause')p.classList.add('on')})}
 function ttsStop(c=true){TTS.tok++;TTS.playing=false;if(c)try{speechSynthesis.cancel()}catch(e){}}
 function ttsPlay(i,off=0){const tok=TTS.tok;
   if(i>=TTS.chunks.length){TTS.playing=false;ttsDel(TTS.key);ttsMark();return}
@@ -2375,11 +2389,11 @@ document.addEventListener('click',e=>{
   if(b)ttsStartBtn(b,false);else ttsPauseBtn(p);
 },true);
 function ttsPauseBtn(p){
-  const pv=p.dataset.pause,k=ttsKey(pv==='box'?pv:+pv);if(TTS.playing&&TTS.key===k){ttsStop();ttsPut({key:k,len:TTS.len,idx:TTS.idx,pos:TTS.pos||0,ts:Date.now()});ttsMark()}}
+  const pv=p.dataset.pause,k=ttsKey(svIx(pv));if(TTS.playing&&TTS.key===k){ttsStop();ttsPut({key:k,len:TTS.len,idx:TTS.idx,pos:TTS.pos||0,ts:Date.now()});ttsMark()}}
 function ttsStartBtn(b,fromStart){
-  const ix=b.dataset.say==='box'?'box':+b.dataset.say,k=ttsKey(ix);if(TTS.playing&&TTS.key===k&&!fromStart)return;
-  const chat=recOpen()?RD.chat:ui.view==='ricette'?S.recChat:(ui.meal?ensureMeal(ui.meal).chat:(ui.dv!==null&&ui.hmeal&&histDay(ui.dv)?histDay(ui.dv).meals[ui.hmeal].chat:[])),m=ix==='box'?{role:'a',text:'',tot:{}}:chat[ix];if(!m)return;
-  const txt=speechText(m),chunks=ttsChunks(txt);if(!chunks.length)return;
+  const ix=svIx(b.dataset.say),k=ttsKey(ix);if(TTS.playing&&TTS.key===k&&!fromStart)return;
+  const chat=recOpen()?RD.chat:ui.view==='ricette'?S.recChat:(ui.meal?ensureMeal(ui.meal).chat:(ui.dv!==null&&ui.hmeal&&histDay(ui.dv)?histDay(ui.dv).meals[ui.hmeal].chat:[])),m=ix==='box'?{role:'a',text:'',tot:{}}:chat[parseInt(ix)];if(!m)return;
+  const txt=sayText(ix,m),chunks=ttsChunks(txt);if(!chunks.length)return;
   const o=fromStart?null:ttsGet(k);let start=0,off=0;if(o&&o.key===k&&o.len===txt.length&&o.idx<chunks.length){start=o.idx;off=Math.min(o.pos||0,chunks[start].length-1);off=Math.max(0,chunks[start].lastIndexOf(' ',off)+1)}
   const busy=!!(speechSynthesis.speaking||speechSynthesis.pending);
   /* v259: se un'altra risposta stava leggendo, il suo punto viene salvato come una pausa */
