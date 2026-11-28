@@ -1287,7 +1287,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 390</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 391</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1436,6 +1436,8 @@ const clean=i=>{const o={nome:String(i.nome||'Alimento'),quantita:withSpr(i.quan
   if(o.fonte==='non_trovato'){o.kcal=0;KEYS.slice(1).forEach(k=>o[k]=null)}return o};
 const SRC={alimenti:['ok','Valore Sicuro – Lista Alimenti'],ricetta:['ok','Valore Sicuro – Da Ricetta'],utente:['ok','Valore Sicuro – Imposto Da Te'],etichetta:['ok','Valore Sicuro – Foto Etichetta'],generico:['gen','Valore Generico – Stima IA'],foto:['gen','Valore Generico – Stima da Foto del Piatto'],non_trovato:['nf','Non Trovato – L\'IA Non Riconosce']};
 function srcTag(i){const f=i.fonte||(i.dalAlimenti?'alimenti':i.imposto?'utente':i.stima?'generico':'');const s=SRC[f];return s?` <span class="src ${s[0]}">(${s[1]})</span>`:''}
+/* v391: nelle risposte dell'IA le etichette «Aggiunto:», «Rimosso:», «Modificato:» (a inizio riga o frase) sono in grassetto; non altrove */
+function mdA(s){return md(String(s||'').replace(/\*\*(Aggiunto|Rimosso|Modificato):?\*\*:?/g,'$1:')).replace(/(^|<br>|[.;!?]\s)(Aggiunto|Rimosso|Modificato):/g,'$1<b>$2:</b>')}
 function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\n/g,'<br>')}
 
 /* v302: il messaggio compare sempre un po' sopra la barra più alta in basso (riga dei pasti con il +, «Aggiungi Alimento/Ricetta», «Applica…», campo di scrittura delle ricette), senza sovrapporsi */
@@ -1561,7 +1563,7 @@ DOMANDE: se il messaggio dell'utente è una domanda o una richiesta di spiegazio
 DOMANDE DI CUCINA (regola fissa): anche le domande e i consigli pratici di cucina sono SEMPRE "domanda": true, e la lista resta identica. Rientrano qui: temperature, tempi e modi di cottura (friggitrice ad aria, forno, padella, piastra, bollitura, vapore, microonde), quanto tenere il fuoco alto o basso, come preparare, condire, conservare o scongelare un alimento, sostituzioni di ingredienti, quanto olio o sale usare, se un alimento è cotto o crudo, ricette e idee. Esempi: "a quanti gradi cuocio la cipolla nella friggitrice ad aria?", "quanti minuti per il petto di pollo in friggitrice?", "come tengo il fuoco in padella per le uova?", "a che temperatura il forno per le verdure?", "quanto deve bollire la pasta integrale?", "con cosa posso sostituire il burro?", "come conservo il riso cotto?". Rispondi in "reply" in modo pratico e preciso (gradi, minuti, livello del fuoco, consigli), come un cuoco esperto. Citare un alimento in una domanda di cucina NON significa averlo mangiato: non aggiungerlo, non toglierlo e non modificare nessuna voce. Se non è chiaro se l'utente lo ha mangiato o chiede solo un consiglio, rispondi al consiglio e chiedi alla fine se vuole aggiungerlo al pasto, sempre con "domanda": true.
 ORA DEL PASTO: se l'utente dice a che ora ha mangiato o finito QUESTO pasto (es. "il pranzo l'ho finito alle 13:30", "lo spuntino l'ho fatto alle 16", "ho cenato verso le otto e mezza di sera", "l'ho mangiato un'ora fa" se l'ora attuale è indicata), metti in "ora" l'orario nel formato HH:MM a 24 ore ("le otto di sera" = "20:00", "mezzogiorno e mezzo" = "12:30", "mezzanotte e un quarto" = "00:15") e confermalo brevemente nel reply (es. "Ora del pranzo: 13:30"). Se è solo un'indicazione dell'ora, la lista degli alimenti resta identica. In tutti gli altri casi "ora": null. Non inventare mai un'ora: se è ambigua (es. "alle 8" senza dire mattina o sera, quando non è chiaro dal pasto) chiedi conferma e metti null.
 RIEPILOGO: metti "riepilogo": true SOLO se l'utente chiede esplicitamente il totale, il riepilogo o i macro del pasto (es. "dammi il totale", "riepilogo", "quanto fa in tutto?", "quanti macro?"); in quel caso l'app mostra il riepilogo completo. Altrimenti "riepilogo": false.
-Per gli aggiornamenti, in "reply" scrivi in italiano, breve: cosa hai aggiunto o cambiato, con quantità e kcal della singola voce (es. "Aggiunto: pasta integrale 70 g, 245 kcal"), ed eventuali ipotesi. Non scrivere i totali del pasto: li mostra l'app solo su richiesta.`;
+Per gli aggiornamenti, in "reply" scrivi in italiano, breve, una riga per ogni azione fatta. Ogni riga INIZIA SEMPRE con una sola di queste tre etichette seguita da due punti: "Aggiunto:" (aggiunto, messo, inserito, segnato…), "Rimosso:" (rimosso, tolto, eliminato, cancellato…), "Modificato:" (modificato, cambiato, corretto, variato la quantità, sostituito…). Usa SOLO queste tre parole, mai sinonimi (mai "Ho aggiunto", "Ho messo", "Tolto", "Eliminato", "Cambiato"). Dopo i due punti scrivi cosa hai fatto, con quantità e kcal della singola voce (es. "Aggiunto: pasta integrale 70 g, 245 kcal", "Rimosso: cacao amaro", "Modificato: olio evo da 10 g a 5 g, 45 kcal"), ed eventuali ipotesi. Queste etichette si usano SOLO quando confermi un'azione già eseguita sulla lista: mai in domande, consigli, pareri, proposte o richieste di chiarimento. Non scrivere i totali del pasto: li mostra l'app solo su richiesta.`;
 const SCHEMA_RICETTA={type:'OBJECT',properties:{reply:{type:'STRING'},intento:{type:'STRING',enum:['modifica','parere','note','mostra','nome_porzioni','altro']},dubbio:{type:'BOOLEAN'},domanda:{type:'BOOLEAN'},mostra:{type:'ARRAY',items:{type:'STRING',enum:['totale','porzione','note']}},nome:{type:'STRING',nullable:true},cancella_nome:{type:'BOOLEAN',nullable:true},porzioni:{type:'INTEGER',nullable:true},note_aggiunta:{type:'STRING',nullable:true},items:{type:'ARRAY',items:ITEM},proposta:{type:'ARRAY',items:ITEM}},required:['reply','intento','dubbio','domanda','items']};
 /* v280: chat per creare le ricette (stesse regole dei pasti, ma le quantità sono quelle dell'INTERA ricetta) */
 const SYS_RICETTA=`Sei l'assistente che aiuta a creare una RICETTA per un diario alimentare (kcal e macronutrienti). L'utente ti detta o scrive gli ingredienti con le quantità dell'INTERA ricetta e in quante porzioni si divide.
@@ -1584,7 +1586,7 @@ NOTE AUTOMATICHE: ogni volta che nel messaggio c'è una parte di procedimento/co
 "domanda": metti true per "parere", "mostra", "note", "nome_porzioni" e "altro"; false solo per "modifica" senza dubbio.
 DOMANDE DI CUCINA: anche le domande pratiche (tempi, temperature, lievitazione, sostituzioni, quanto olio usare, come conservare) sono "parere": rispondi in modo pratico e la lista resta identica. Citare un ingrediente in una domanda non lo aggiunge mai.
 MOSTRA TABELLE: se l'utente chiede di vedere qualcosa della ricetta, metti "domanda": true, lascia la lista identica e indica in "mostra" cosa vuole vedere: "totale" (lista degli ingredienti, kcal e macro dell'intera ricetta), "porzione" (kcal e macro di una porzione), "note" (le note). Solo quello che chiede: se chiede solo la porzione, solo "porzione"; se chiede tutto, tutti e tre. In quel caso il reply è brevissimo (es. "Ecco il totale della ricetta."), perché le tabelle le mostra l'app. Se non chiede di vedere niente, "mostra": [].
-In "reply" scrivi in italiano, breve: cosa hai aggiunto o cambiato (es. "Aggiunta farina 0 500 g, 1700 kcal"), le porzioni o il nome se li hai impostati, ed eventuali ipotesi. Non scrivere i totali: li mostra l'app.`;
+Per gli aggiornamenti della lista degli ingredienti, in "reply" scrivi in italiano, breve, una riga per ogni azione fatta. Ogni riga INIZIA SEMPRE con una sola di queste tre etichette seguita da due punti: "Aggiunto:" (aggiunto, messo, inserito, segnato…), "Rimosso:" (rimosso, tolto, eliminato, cancellato…), "Modificato:" (modificato, cambiato, corretto, variato la quantità, sostituito…). Usa SOLO queste tre parole, mai sinonimi (mai "Ho aggiunto", "Ho messo", "Tolto", "Eliminato", "Cambiato"). Dopo i due punti scrivi cosa hai fatto, con quantità e kcal della singola voce (es. "Aggiunto: farina 0 500 g, 1700 kcal", "Rimosso: lievito", "Modificato: acqua da 300 g a 320 g"), ed eventuali ipotesi. Queste etichette si usano SOLO quando confermi un'azione già eseguita sulla lista: mai in domande, consigli, pareri, proposte o richieste di chiarimento. Se hai impostato anche le porzioni o il nome, dillo in una riga a parte, senza etichetta. Non scrivere i totali: li mostra l'app.`;
 const SYS_REC=`Sei un cuoco e consulente nutrizionale che aiuta una persona che segue una dieta. Rispondi in italiano, in modo pratico e conciso: idee, ricette, varianti più leggere, sostituzioni.
 Quando proponi UNA ricetta concreta, compila "ricetta" con nome, porzioni e la lista degli ingredienti con quantità e valori nutrizionali (kcal, proteine, carboidrati, grassi, fibre, sale in g) (compresi zuccheri e grassi saturi) PER UNA PORZIONE. Altrimenti lascia "ricetta" a null.
 Nel testo di "reply" indica sempre per la ricetta proposta kcal e macro per porzione, comprese fibre e sale.`;
@@ -1703,7 +1705,7 @@ async function runMeal(key,text,photo){
     {const o=typeof out.ora==='string'&&out.ora.trim().match(/^(\d{1,2})[:.](\d{2})$/);if(o&&+o[1]<24&&+o[2]<60){meal.ora=o[1].padStart(2,'0')+':'+o[2];meal.data=oraData(meal.ora);meal.oraFissa=true}}
     touchMeal(meal,before);
     /* v312: se la lista degli alimenti è cambiata (aggiunta, eliminazione, quantità) la risposta porta sempre la tabella del pasto, come nelle Ricette */
-    if(!out.riepilogo)meal.chat.push(Object.assign({role:'a',text:out.reply||'Fatto.'},!out.domanda&&JSON.stringify(meal.items)!==before?{box:true}:{}));
+    if(!out.riepilogo)meal.chat.push(Object.assign({role:'a',text:out.reply||'Fatto.'},out.domanda?{dom:true}:{},!out.domanda&&JSON.stringify(meal.items)!==before?{box:true}:{}));
     else meal.chat.push({role:'a',text:out.reply||'',ans:!!out.domanda,tot:sum(meal.items),list:meal.items.map(i=>({n:i.nome,q:i.quantita,k:i.kcal,miss:KEYS.slice(1).filter(k=>i[k]===null||i[k]===undefined)}))});
   }catch(e){const rid='r'+Date.now();ui.retry[rid]={kind:'meal',key,text,photo};meal.chat.push({role:'a',text:e.message,err:true,rid,rtext:text})}
   ui.busy=false;save();render();
@@ -1873,8 +1875,8 @@ function msgHtml(m,ix){
   const sp='speechSynthesis' in window;
   /* v390: risposta con tabella: il testo sta nella sua nuvoletta (con Ascolta/Pausa/AUTO dentro) e la tabella sotto, con i suoi tasti dentro la cornice */
   if((m.tot||m.box)&&!m.err){const B=ui.box||{items:[],name:'pasto',edit:false},txt=m.tot?(m.ans&&m.text?m.text:''):m.text;
-    return`<div class="msg a rsumw">${txt?`<div class="msg a abub">${md(txt)}${sp?ttsHTML(ix):''}</div>`:''}<div class="card mbox">${mealBoxHTML(B.items,B.name,B.edit,sp?ix+':t':null,B.ora,B.data)}</div></div>`}
-  let h=`<div class="msg a${m.err?' e':''}">`+md(m.text);
+    return`<div class="msg a rsumw">${txt?`<div class="msg a abub">${m.dom?md(txt):mdA(txt)}${sp?ttsHTML(ix):''}</div>`:''}<div class="card mbox">${mealBoxHTML(B.items,B.name,B.edit,sp?ix+':t':null,B.ora,B.data)}</div></div>`}
+  let h=`<div class="msg a${m.err?' e':''}">`+(m.err||m.dom?md(m.text):mdA(m.text));
   if(m.ricetta){const t=sum(m.ricetta.ingredienti);const saved=S.recipes.some(r=>r.src===m.ts);
     h+=`<div class="rc"><b>${esc(m.ricetta.nome)}</b><div class="m">Per porzione: ${f0(t.kcal)} kcal · ${mline(t)}</div><div class="row"><button class="btn sm ghost" data-saverec="${ix}" ${saved?'disabled':''}>${saved?'Salvata':'Salva nel ricettario'}</button></div></div>`}
   if(m.err&&m.rid)h+=`<div class="tts"><button class="tb" data-retry="${ix}">↻ Riprova</button></div>`;
@@ -2125,7 +2127,7 @@ function recBodyHTML(){const d=RD;
   return(d.items.length?`<div class="card mbox">${mealBoxHTML(d.items,'ricetta',true,null,null,null,{title:recTitle(d),sumLabel:'Totale kcal RICETTA',delAttr:'data-rdel'})}</div>
     ${recNoteBox(d,true)}${d.porzioni>1?`<div class="card mbox rpor1">${porzBox(d.items,d.porzioni,d)}</div>`:''}`
     :`<div class="card"><p class="rmiss" style="margin:0">${d.nome.trim()?'':'* Manca il nome della ricetta<br>'}* Serve inserire almeno un alimento nella lista</p></div><div class="card"><div class="empty"><b>Il nome della ricetta e almeno un alimento in lista sono obbligatori per poterla salvare.</b><br><br>Scrivi o detta <b>il Nome della Ricetta</b>, gli <b>ingredienti con le quantità</b> e in quante <b>porzioni</b> si divide: l'Intelligenza Artificiale calcola kcal e Macro del totale e di una singola porzione.<br><br>Puoi anche <b>chiedere consigli</b> all'Intelligenza Artificiale su ingredienti, quantità, abbinamenti e sostituzioni: le domande non cambiano la ricetta.<br><br>Cotture, tempi e accortezze vengono <b>riconosciuti e messi nelle note</b> da soli; puoi anche dire «<b>Aggiungi alle note…</b>».<br>Le singole note compaiono qui sotto, nella sezione apposita, una per riga, e possono essere eliminate con la X.<br><br>Le <b>Tabelle Riassuntive</b> con la lista degli ingredienti <b>della Ricetta</b>, <b>delle Note</b> e dei valori nutrizionali e dei macro <b>di una Porzione</b> possono essere richiamate dalla chat.</div></div>${recNoteBox(d,true)}`)
-   +`<div class="chat" id="rChat">${d.chat.map((m,i)=>m.role==='u'?`<div class="msg u">${esc(m.text)}</div>`:(()=>{const tb=recShowHTML(m,d,i),bub=`<div class="msg a${m.err?' e':''}${tb?' abub':''}">${md(m.text)}${m.prop&&!m.propDone?`<div class="row" style="margin:8px 0 2px"><button class="btn bdef new" data-rprop="${i}">Aggiungi alla<br>ricetta</button></div>`:m.prop&&m.propDone?'<p class="hm" style="margin:6px 0 0;font-size:15px">✓ Aggiunto alla ricetta</p>':''}${!m.err&&('speechSynthesis' in window)?ttsHTML(i):''}</div>`;return tb?`<div class="msg a rsumw">${bub}${tb}</div>`:bub})()).join('')}${d.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':''}</div>`}
+   +`<div class="chat" id="rChat">${d.chat.map((m,i)=>m.role==='u'?`<div class="msg u">${esc(m.text)}</div>`:(()=>{const tb=recShowHTML(m,d,i),bub=`<div class="msg a${m.err?' e':''}${tb?' abub':''}">${m.err||m.dom?md(m.text):mdA(m.text)}${m.prop&&!m.propDone?`<div class="row" style="margin:8px 0 2px"><button class="btn bdef new" data-rprop="${i}">Aggiungi alla<br>ricetta</button></div>`:m.prop&&m.propDone?'<p class="hm" style="margin:6px 0 0;font-size:15px">✓ Aggiunto alla ricetta</p>':''}${!m.err&&('speechSynthesis' in window)?ttsHTML(i):''}</div>`;return tb?`<div class="msg a rsumw">${bub}${tb}</div>`:bub})()).join('')}${d.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':''}</div>`}
 function recEditor(r){RD=r?JSON.parse(JSON.stringify(r)):{id:null,nome:'',porzioni:1,items:[],note:'',chat:[]};RD.tmp='n'+Date.now();RD.porzioni=Math.min(99,Math.max(1,Math.round(+RD.porzioni||1)));
   if(!RD.items){/* ricette vecchie: ingredienti salvati per porzione → quantità dell'intera ricetta */RD.items=(RD.ingredienti||[]).map(i=>{const o={...i};KEYS.forEach(k=>{if(o[k]!=null)o[k]=o[k]*RD.porzioni});return o})}RD.chat=RD.chat||[];RD.busy=false;RD.base=JSON.stringify([RD.nome,RD.porzioni,RD.items,RD.note,RD.chat.length]);
   sheet(`<div class="rsh"><h3>${r?'Modifica Ricetta':'Aggiungi Ricetta'}</h3>
@@ -2205,7 +2207,7 @@ function recNotes(open){if(!RD)return;const ta=$('#rMsg');
 const SCHEMA_RNOTE={type:'OBJECT',properties:{reply:{type:'STRING'},note:{type:'STRING'}},required:['reply','note']};
 const SYS_RNOTE=`Gestisci le NOTE di una ricetta (tempi e modi di cottura, temperature, passaggi, accortezze, conservazione). Ricevi le note attuali e il messaggio dell'utente, spesso dettato a voce.
 Restituisci in "note" il testo COMPLETO aggiornato delle note: aggiungi quello che l'utente dice, correggi gli errori di dettatura, scrivi in modo ordinato e breve (frasi corte, una indicazione per riga, numeri e unità chiari, es. "Forno statico 200 °C per 15-18 minuti"). Se chiede di togliere o cambiare qualcosa, fallo. Non togliere altro senza richiesta. Non parlare di ingredienti o calorie e non inventare indicazioni che l'utente non ha dato.
-In "reply" scrivi in italiano, brevissimo, cosa hai cambiato.`;
+In "reply" scrivi in italiano, brevissimo, cosa hai cambiato, iniziando la riga con "Aggiunto:", "Rimosso:" o "Modificato:" (solo queste tre parole, mai sinonimi).`;
 async function recNoteSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text||!RD||RD.busy)return;const d=RD;d.busy=true;ta.value='';ta.style.height='';$('#rSend').disabled=true;$('#rNoteSt').textContent='Aggiorno le note…';
   const cur=($('#rNoteTa').value||'');
   try{const o=await geminiRicetta(SYS_RNOTE,[{role:'user',parts:[{text:`Note attuali:\n${cur||'(nessuna)'}\n\nMessaggio dell'utente: ${text}`}]}],SCHEMA_RNOTE);
@@ -2237,7 +2239,7 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
       const vuoti=[];if((sh.includes('totale')||sh.includes('porzione'))&&!d.items.length)vuoti.push('Nella ricetta non ci sono ancora ingredienti: dimmeli con le quantità.');if(sh.includes('note')&&!(d.note||'').trim())vuoti.push('Non ci sono ancora note: dimmi cotture, tempi o accortezze, oppure «Aggiungi alle note…».');
       if(vuoti.length&&!sh.some(x=>x==='totale'||x==='porzione'?d.items.length:(d.note||'').trim()))txt=vuoti.join('\n');else if(vuoti.length)txt+=(txt?'\n':'')+vuoti.join('\n');
       if(!sh.length&&!d.items.length&&/\b(lista|totale|elenco|ingredienti|calorie|kcal|macro|porzion)/i.test(text)&&/\?|dammi|mostra|fammi|dimmi|elenca|quant/i.test(text)&&out.domanda)txt='Nella ricetta non ci sono ancora ingredienti: dimmeli con le quantità.';
-      const msg={role:'a',text:txt,show:sh};if(prop)msg.prop=prop;d.chat.push(msg)}
+      const msg={role:'a',text:txt,show:sh};if(prop)msg.prop=prop;if(out.domanda||intento==='parere')msg.dom=true;d.chat.push(msg)}
   }catch(e){d.chat.push({role:'a',text:e.message,err:true})}
   d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);
   const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]')}
@@ -2329,7 +2331,7 @@ $('#pills').addEventListener('click',e=>{const b=e.target.closest('[data-pill]')
   S.day.meals[cs].closed=true;const nx='spuntino'+(snackN(cs)+1);S.day.curSnack=nx;ensureMeal(nx);ui.meal=nx;save();render();showMealBar();toast(mealName(cs)+' chiuso · ora '+mealName(nx));
 });
 /* lettura ad alta voce */
-const TTS={key:null,len:0,chunks:[],idx:0,pos:0,playing:false,tok:0};
+const TTS={key:null,len:0,chunks:[],idx:0,pos:0,playing:false,tok:0,chain:null,root:''};/* v391: chain = parti della stessa risposta ancora da leggere (solo con AUTO) */
 /* v390: ogni nuvoletta e ogni tabella ha il suo Ascolta: «N» = testo della risposta, «N:t» = tabella del pasto, «N:rt/rn/rp» = ricetta, note, 1 porzione */
 const svIx=s=>/^\d+$/.test(String(s))?+s:String(s);
 function macroSay(T){const n=k=>fk(k,T[k]||0).replace('.',',');return`Carboidrati ${n('carboidrati')} grammi, di cui zuccheri ${n('zuccheri')}. Proteine ${n('proteine')} grammi. Grassi ${n('grassi')} grammi, di cui saturi ${n('saturi')}. Fibre ${n('fibre')} grammi. Sale ${n('sale')} grammi.`}
@@ -2377,20 +2379,23 @@ function ttsMark(){document.querySelectorAll('.tts .tb.on:not([data-autoread])')
   document.querySelectorAll('[data-say]').forEach(b=>{const sv=b.dataset.say,st=ttsState(svIx(sv));if(st==='play')b.classList.add('on');const p=b.parentNode.querySelector('[data-pause]');if(p&&st==='pause')p.classList.add('on')})}
 function ttsStop(c=true){TTS.tok++;TTS.playing=false;if(c)try{speechSynthesis.cancel()}catch(e){}}
 function ttsPlay(i,off=0){const tok=TTS.tok;
-  if(i>=TTS.chunks.length){TTS.playing=false;ttsDel(TTS.key);ttsMark();return}
+  if(i>=TTS.chunks.length){TTS.playing=false;ttsDel(TTS.key);ttsMark();
+    /* v391: AUTO: finita la nuvoletta si legge la tabella, poi le altre della stessa risposta */
+    if(TTS.chain&&TTS.chain.length){const nx=TTS.chain.shift(),btn=document.querySelector(TTS.root+' [data-say="'+nx+'"]');if(btn)ttsStartBtn(btn,true,true);else TTS.chain=null}
+    return}
   TTS.idx=i;TTS.pos=off;const u=new SpeechSynthesisUtterance(TTS.chunks[i].slice(off));u.lang='it-IT';const v=itVoice();if(v)u.voice=v;u.rate=1;
   u.onboundary=ev=>{if(tok===TTS.tok&&(!ev.name||ev.name==='word'))TTS.pos=off+ev.charIndex};
   u.onend=()=>{if(tok===TTS.tok)ttsPlay(i+1)};
-  u.onerror=ev=>{if(tok!==TTS.tok||ev.error==='interrupted'||ev.error==='canceled')return;TTS.playing=false;ttsMark()};
+  u.onerror=ev=>{if(tok!==TTS.tok||ev.error==='interrupted'||ev.error==='canceled')return;TTS.playing=false;TTS.chain=null;ttsMark()};
   speechSynthesis.speak(u)}
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-pause]'),b=e.target.closest('[data-say]');if(!p&&!b)return;e.stopPropagation();
   if(b&&ttsLongFired){ttsLongFired=false;e.preventDefault();return}
   if(b)ttsStartBtn(b,false);else ttsPauseBtn(p);
 },true);
-function ttsPauseBtn(p){
+function ttsPauseBtn(p){TTS.chain=null;
   const pv=p.dataset.pause,k=ttsKey(svIx(pv));if(TTS.playing&&TTS.key===k){ttsStop();ttsPut({key:k,len:TTS.len,idx:TTS.idx,pos:TTS.pos||0,ts:Date.now()});ttsMark()}}
-function ttsStartBtn(b,fromStart){
+function ttsStartBtn(b,fromStart,keepChain){if(!keepChain)TTS.chain=null;
   const ix=svIx(b.dataset.say),k=ttsKey(ix);if(TTS.playing&&TTS.key===k&&!fromStart)return;
   const chat=recOpen()?RD.chat:ui.view==='ricette'?S.recChat:(ui.meal?ensureMeal(ui.meal).chat:(ui.dv!==null&&ui.hmeal&&histDay(ui.dv)?histDay(ui.dv).meals[ui.hmeal].chat:[])),m=ix==='box'?{role:'a',text:'',tot:{}}:chat[parseInt(ix)];if(!m)return;
   const txt=sayText(ix,m),chunks=ttsChunks(txt);if(!chunks.length)return;
@@ -2419,7 +2424,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-autoread]'
    Spento il microfono: se nel campo c'è testo da inviare si aspetta l'invio (e poi si legge la risposta nuova); se il campo è vuoto si legge quella in attesa. */
 let autoPend=null;
 function autoSpeak(sel){if(!autoOn()||!('speechSynthesis' in window))return;if(rec){autoPend=sel;return}autoPend=null;
-  requestAnimationFrame(()=>{const b=document.querySelector(sel);if(b)ttsStartBtn(b,true)})}
+  requestAnimationFrame(()=>{const b=document.querySelector(sel);if(!b)return;ttsStartBtn(b,true);
+    /* v391: le altre parti della stessa risposta (tabelle) si leggono di seguito, nell'ordine in cui compaiono */
+    const w=b.closest('.msg.a.rsumw')||b.closest('.msg.a'),r=b.closest('#mealChat,#rChat,#recChat');
+    if(w&&r){const all=[...w.querySelectorAll('[data-say]')].map(x=>x.dataset.say),i=all.indexOf(b.dataset.say);TTS.chain=all.slice(i+1);TTS.root='#'+r.id}})}
 /* v152: tenendo premuto Ascolta per 1 secondo l'audio riparte dall'inizio */
 let ttsLongFired=false;
 {let t=null,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=null};
@@ -2432,7 +2440,7 @@ if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvo
 /* dettatura */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 /* v260: toccando il microfono mentre una risposta viene letta (da AUTO o da Ascolta), la lettura si ferma e il suo punto si salva come una Pausa */
-function ttsInterrupt(){try{if(TTS.playing&&TTS.key){ttsPut({key:TTS.key,len:TTS.len,idx:TTS.idx,pos:TTS.pos||0,ts:Date.now()});ttsStop(true);ttsMark()}}catch(e){}}
+function ttsInterrupt(){TTS.chain=null;try{if(TTS.playing&&TTS.key){ttsPut({key:TTS.key,len:TTS.len,idx:TTS.idx,pos:TTS.pos||0,ts:Date.now()});ttsStop(true);ttsMark()}}catch(e){}}
 function autoAfterMic(ta){const sel=autoPend;if(!sel)return;if(ta&&ta.value.trim())return;/* c'è un messaggio da inviare: si leggerà la risposta nuova */
   autoPend=null;setTimeout(()=>autoSpeak(sel),150)}
 function dictate(ta,btn,onEnd){if(!ta||!btn)return;btn.onclick=e=>{e.preventDefault();e.stopPropagation();
