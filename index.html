@@ -1332,7 +1332,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 413</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 414</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1724,7 +1724,12 @@ function toContents(hist,cur){
   while(out.length&&out[0].role!=='user')out.shift();
   return out;
 }
-const histOf=chat=>chat.filter(m=>!m.err).slice(-10).map(m=>({role:m.role==='u'?'user':'model',parts:[{text:(m.photo?'[foto allegata] ':'')+(m.text||'')+(m.list?'\n[Lista pasto: '+m.list.map(i=>i.n+' '+i.q+' '+Math.round(i.k)+' kcal').join('; ')+']':'')}]}));
+/* v414: quando nella chat di un pasto compare una tabella nuova (messaggio con box o tot), le tabelle precedenti si cancellano: resta solo l'ultima (quella fissa in alto, nella Lista alimenti, non è nella chat) */
+function chatPush(meal,msg){
+  if(msg.box||msg.tot)for(let i=meal.chat.length-1;i>=0;i--){const m=meal.chat[i];if(m.role!=='a'||m.err||!(m.box||m.tot))continue;
+    if(m.text)meal.chat[i]=Object.assign({},m,{box:undefined,tot:undefined,list:undefined});else meal.chat.splice(i,1)}
+  meal.chat.push(msg)}
+const histOf=chat=>chat.filter(m=>!m.err).slice(-10).map(m=>({role:m.role==='u'?'user':'model',parts:[{text:(m.photo?'[foto allegata] ':'')+(m.text||(m.box?'[tabella Lista alimenti mostrata]':''))+(m.list?'\n[Lista pasto: '+m.list.map(i=>i.n+' '+i.q+' '+Math.round(i.k)+' kcal').join('; ')+']':'')}]}));
 
 /* ---------- invio ---------- */
 async function send(){autoPend=null;/* v260: dopo un invio AUTO legge la risposta nuova, non quella rimasta in attesa */
@@ -1768,11 +1773,11 @@ async function runMeal(key,text,photo){
     /* v412: ora detta a voce = «Ora Aggiunta / Ora Modificata / Ora Rimossa: ora del pranzo …» (etichetta in grassetto) e subito la tabella aggiornata */
     if(oraEv&&!out.domanda){const nm=mealName(keyOf(meal)||key).toLowerCase();
       const line=oraEv==='rim'?'Ora Rimossa: ora del '+nm+' rimossa':oraEv==='agg'?'Ora Aggiunta: ora del '+nm+' aggiunta alle '+meal.ora:'Ora Modificata: ora del '+nm+' modificata alle '+meal.ora;
-      meal.chat.push({role:'a',text:changed&&out.reply?line+'\n'+out.reply:line,box:true})}
+      chatPush(meal,{role:'a',text:changed&&out.reply?line+'\n'+out.reply:line,box:true})}
     /* v411: richiesta del totale (kcal, macro, lista) = solo la tabella completa, senza nuvoletta di testo */
-    else if(!changed&&(out.riepilogo||TOT_RE.test(text||'')))meal.chat.push({role:'a',text:'',tot:sum(meal.items),list:meal.items.map(i=>({n:i.nome,q:i.quantita,k:i.kcal,miss:KEYS.slice(1).filter(k=>i[k]===null||i[k]===undefined)}))});
+    else if(!changed&&(out.riepilogo||TOT_RE.test(text||'')))chatPush(meal,{role:'a',text:'',tot:sum(meal.items),list:meal.items.map(i=>({n:i.nome,q:i.quantita,k:i.kcal,miss:KEYS.slice(1).filter(k=>i[k]===null||i[k]===undefined)}))});
     /* v312: se la lista degli alimenti è cambiata (aggiunta, eliminazione, quantità) la risposta porta sempre la tabella del pasto, come nelle Ricette */
-    else meal.chat.push(Object.assign({role:'a',text:out.reply||'Fatto.'},out.domanda?{dom:true}:{},!out.domanda&&changed?{box:true}:{}));
+    else chatPush(meal,Object.assign({role:'a',text:out.reply||'Fatto.'},out.domanda?{dom:true}:{},!out.domanda&&changed?{box:true}:{}));
   }catch(e){const rid='r'+Date.now();ui.retry[rid]={kind:'meal',key,text,photo};meal.chat.push({role:'a',text:e.message,err:true,rid,rtext:text})}
   ui.busy=false;save();render();
   {const k2=keyOf(meal)||key;const last=meal.chat[meal.chat.length-1];if(last&&!last.err&&ui.view==='diario'&&ui.meal===k2)autoSpeak('#mealChat [data-say="'+(meal.chat.length-1)+'"],#mealChat [data-say^="'+(meal.chat.length-1)+':"]')}
@@ -2008,7 +2013,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.foodinfo){const it=(S.day.meals[ui.meal]||{items:[]}).items.find(x=>x.alimento_id===b.dataset.foodinfo);foodInfo(b.dataset.foodinfo,it);return}
   if(b.dataset.del!==undefined){const k=ui.meal,ix=+b.dataset.del,m=S.day.meals[k],it=m.items[ix];if(!it)return;
     sheet(`<h3>Eliminare questo alimento?</h3><p class="hm"><b>${esc(it.nome)}</b> ${esc(it.quantita)} — ${f0(it.kcal)} kcal verrà tolto da ${mealName(k).toLowerCase()}.</p><div class="row between"><button class="btn ghost dg" id="noSheet">Annulla</button><button class="btn bad dg" id="okItemDel">Elimina</button></div>`);
-    $('#okItemDel').onclick=()=>{const mm=S.day.meals[k],j=mm.items.indexOf(it);if(j>=0){const bf=JSON.stringify(mm.items);mm.items.splice(j,1);mm.chat.push({role:'u',text:`(Ho eliminato a mano: ${it.nome})`});touchMeal(mm,bf);save()}closeSheet();render();toast('Alimento eliminato')};return}
+    $('#okItemDel').onclick=()=>{const mm=S.day.meals[k],j=mm.items.indexOf(it);if(j>=0){const bf=JSON.stringify(mm.items);mm.items.splice(j,1);mm.chat.push({role:'u',text:`Ho eliminato a mano: ${it.nome}`});touchMeal(mm,bf);chatPush(mm,{role:'a',text:'',box:true});save()}closeSheet();render();toast('Alimento eliminato')};return}
   if(b.dataset.saverec!==undefined){const m=S.recChat[+b.dataset.saverec];if(m&&m.ricetta){S.recipes.unshift({id:'r'+Date.now(),src:m.ts,...m.ricetta});save();toast('Ricetta salvata');render()}return}
   if(b.dataset.delrec){S.recipes=S.recipes.filter(r=>r.id!==b.dataset.delrec);save();render();return}
   if(b.dataset.addrec){return addRecipe(b.dataset.addrec)}
