@@ -1332,7 +1332,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 407</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 408</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2277,6 +2277,8 @@ async function recNoteSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!
   catch(e){if($('#rNoteSt'))$('#rNoteSt').textContent=e.message}
   d.busy=false;if($('#rSend'))$('#rSend').disabled=false}
 /* v285: «aggiungi alle note…», «nelle note scrivi…», «togli dalle note…» li riconosce l'app e li manda alla sistemazione delle note */
+const NOTE_SHOW=/\b(mostra|mostrami|mostrare|fammi\s+vedere|fai\s+vedere|vedere|vedi|visualizza|visualizzami|dammi|dimmi|elenca|elencami|leggi|leggimi|ridammi|ripeti|riepiloga|riassumi|tabella|quali|cosa)\w*\b[^.?!]{0,40}\bnot[ae]\b|\bnot[ae]\b[^.?!]{0,25}\b(attuali|tutte|per favore)\b/i;
+const NOTE_OTHER=/\b(totale|ingredient\w*|porzion\w*|kcal|calorie|macro|tutto|tutte\s+le\s+tabelle|lista)\b/i;
 const NOTE_CMD=/^\s*(per favore\s+)?((aggiungi|aggiungere|scrivi|scrivere|metti|mettere|segna|segnare|annota|annotare|inserisci|togli|cancella|elimina|modifica|correggi|cambia)\b[^.?!]{0,40}?\b(alle|nelle|nella|dalle|dalla|in|le)\s+note\b|(nelle|alle|sulle)\s+note\b|(togli|cancella|elimina|rimuovi|modifica|correggi|cambia|sostituisci)\w*\b[^.?!]{0,30}\bnot[ae]\b|(sposta|spostare|scambia|scambiare|inverti|invertire|metti|mettere|porta|portare|piazza|piazzare|inserisci|inserire)\w*\b[^.?!]{0,60}\bnot[ae]\b|(metti|mettere|porta|portare|sposta|spostare)\w*\b[^.?!]{0,30}(\b(la|il|nota)\s+|\bl')(n\.?\s*|numero\s+)?(\d+|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|prima|seconda|terza|quarta|quinta|sesta|settima|ottava|ultima)\b[^.?!]{0,30}\b(al posto|prima della|dopo la|in posizione|in cima|in fondo))/i;
 async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text||!RD||RD.busy)return;autoPend=null;
   RD.chat.push({role:'u',text});ta.value='';ta.style.height='';RD.busy=true;recRefresh(true);const d=RD;
@@ -2295,6 +2297,7 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
     const nomePrima=d.nome;if(out.cancella_nome===true||NAME_DEL.test(text))d.nome='';else if(typeof out.nome==='string'&&out.nome.trim())d.nome=out.nome.trim();const nomeSet=!!d.nome.trim()&&d.nome!==nomePrima,nomeDel=!d.nome.trim()&&!!(nomePrima||'').trim();
     if(out.porzioni!=null&&+out.porzioni>=1)d.porzioni=Math.min(99,Math.round(+out.porzioni));
     {const sh=Array.isArray(out.mostra)?out.mostra.filter(x=>['totale','porzione','note'].includes(x)):[];let txt=out.reply||'Fatto.';
+      if(NOTE_SHOW.test(text)&&!NOTE_OTHER.test(text)){sh.length=0;sh.push('note')}/* v408: «fammi vedere le note» e sinonimi = solo la tabella delle note */
       /* v296: se la lista degli ingredienti è cambiata, nella risposta compare sempre la tabella del totale della ricetta */
       if(intento==='note'&&JSON.stringify(d.items)!==before&&!sh.includes('totale')){d.items=JSON.parse(before)}/* v407: un'azione sulle note non tocca la lista né mostra la tabella della ricetta */
       if(intento==='note'&&!sh.length&&(d.note||'').trim())sh.push('note');
