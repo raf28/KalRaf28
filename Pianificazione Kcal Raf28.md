@@ -18,7 +18,7 @@
 >
 > Prima di tutto leggi il codice attuale dal repository (è pubblico: https://github.com/raf28/kalraf28) e questo documento di pianificazione. Controlla anche gli ultimi commit (`git log`): a volte lavoro con altre chat o altri modelli, quindi la versione nel repository può essere più avanti di quella scritta qui. In quel caso riparti dall'ultima versione pubblicata e aggiorna questo documento.
 >
-> Poi riprendiamo dalla lista **"Cose da fare"** in fondo al documento. Al 28/11/2026 (v389) **l'app è finita e collaudata** (Diario, Alimenti, Ricette, Storico, Impostazioni, info, backup). L'uniformità grafica della modalità scura è stata **considerata conclusa dall'utente** (28/11, v375: bordino sottilissimo bianco ovunque in scuro). Restano **due cose**: (1) **ricontrollo sul telefono dei caratteri** dopo la v389 (minimo 15 px applicato, vedi 3.17) e un ultimo ricontrollo generale; (2) facoltativa, la **rotazione dell'app / blocco in verticale** (richiede di rigenerare l'APK). In fondo al documento, sotto la scritta **NOTE**, ci sono: le cose da sapere se un'altra persona usa l'app e le **versioni salvate dell'interfaccia scura** (Attuale, Intermedia 1, Intermedia 2, Grafite): per cambiarla basta dire "rimetti Intermedia 1" (ecc.).
+> Poi riprendiamo dalla lista **"Cose da fare"** in fondo al documento: al 29/11/2026 (v410) tutte le funzioni sono concluse e resta il **collaudo sul campo** (bug di funzionamento, problemi grafici e modifiche grafiche che all'utente non piacciono a livello di gusto). Le **note delle ricette** si gestiscono a parole (aggiungi, elimina, modifica, sposta, scambia; «nota N», «la seconda nota», «l'ultima nota»): lo spostamento lo esegue l'app, le altre azioni l'IA, ma etichetta in grassetto («Aggiunta/Modificata/Eliminata/Spostata nota:») e tabella delle note le garantisce l'app (v409–v410). Al 28/11/2026 (v389) **l'app è finita e collaudata** (Diario, Alimenti, Ricette, Storico, Impostazioni, info, backup). L'uniformità grafica della modalità scura è stata **considerata conclusa dall'utente** (28/11, v375: bordino sottilissimo bianco ovunque in scuro). Restano **due cose**: (1) **ricontrollo sul telefono dei caratteri** dopo la v389 (minimo 15 px applicato, vedi 3.17) e un ultimo ricontrollo generale; (2) facoltativa, la **rotazione dell'app / blocco in verticale** (richiede di rigenerare l'APK). In fondo al documento, sotto la scritta **NOTE**, ci sono: le cose da sapere se un'altra persona usa l'app e le **versioni salvate dell'interfaccia scura** (Attuale, Intermedia 1, Intermedia 2, Grafite): per cambiarla basta dire "rimetti Intermedia 1" (ecc.).
 >
 > Ogni tanto ti scriverò "implementa", "applica" o "senza anteprima": vuol dire pubblicare subito. Quando chiedo solo un'anteprima, non pubblicare finché non dico "implementa".
 >
@@ -635,7 +635,7 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
   - Altri ritocchi della giornata (v64–v79): icone del composer in cerchi verde scuro, voce attiva della barra in basso con pillola verde, pulsanti in modalità chiara nello stesso verde, testi di aiuto con le parti in grassetto, tolti i bordi rossi.
 
 
-**Stato:** online, **app finita e collaudata (29/11/2026, v410)**. Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
+**Stato:** online, **app finita (29/11/2026, v410); resta il collaudo sul campo** (vedi Cose da fare). Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
 
 ---
 
@@ -646,6 +646,8 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
 ## ✅ COSE DA FARE
 
 ### Da implementare
+**Collaudo sul campo (da fare, deciso il 29/11/2026).** Usare l'app nella vita di tutti i giorni (Diario, Alimenti, Ricette, Storico, Impostazioni) con il Gemini vero e annotare man mano ciò che non va: **bug di funzionamento** (risposte dell'IA che non rispettano le regole, comandi non riconosciuti, tabelle o etichette che non compaiono), **problemi grafici** (testi tagliati o sovrapposti, colori o spazi incoerenti, differenze tra chiaro e scuro) e **modifiche grafiche di gusto** (cose che funzionano ma che all'utente non piacciono visivamente). Ogni segnalazione si corregge in una nuova versione, con anteprima Playwright prima di pubblicare se è grafica.
+
 **Da fare per concludere (stato v392, 29/11/2026; da provare la dettatura lunga con il microfono vero; da provare anche le nuvolette e gli Ascolta nelle tabelle della v390 e le etichette in grassetto e la lettura a catena della v391 con Gemini vero; da provare sul telefono: caratteri a 15 px, regole dell'IA su nome, spruzzi e prodotti diversi):** l'**uniformità dei caratteri è stata applicata nella v389** (minimo 15 px, vedi 3.17): resta da guardarla sul telefono e correggere eventuali punti che non tornano, con un ultimo ricontrollo generale; la coerenza grafica della modalità scura è conclusa (decisione dell'utente). Poi, se si vorrà, la rotazione.
 
 **Da controllare (aggiunte il 28/11/2026, v362):**
@@ -668,6 +670,11 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
 # 📌 NOTE 📌
 
 ---
+---
+
+## Collaudo sul campo
+*Da testare sul campo e poi risolvere:* bug di funzionamento, problemi grafici rilevati e modifiche grafiche che all'utente non piacciono a livello di scelta visiva. Si annotano durante l'uso e si correggono in nuove versioni (anteprima prima di pubblicare per le modifiche grafiche).
+
 ---
 
 ## Cose da vedere per far utilizzare l'applicazione ad altre persone
