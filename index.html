@@ -1166,6 +1166,13 @@ html.lightmode #v-ricette details.food:not([open]){background:linear-gradient(11
 .chat .msg.a.rsumw{display:flex;flex-direction:column;align-items:flex-start;gap:inherit}
 .chat .msg.a.rsumw>.abub{margin:0!important;max-width:88%}
 .chat .msg.a.rsumw>.mbox{margin:0!important;align-self:stretch;width:auto}
+/* v393: X con cerchietto per cancellare la ricerca (Alimenti, Ricette): stesso colore del testo della barra, solo quando c'è del testo */
+#foodQ::-webkit-search-cancel-button,#recQ::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ahead .sw .xclr{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer}
+html:not(.lightmode) .ahead .sw .xclr{border-color:#fff;color:#fff}
+.ahead .sw .xclr[hidden]{display:none}
+.ahead .sw .xclr svg{width:9px;height:9px}
+#foodQ,#recQ{padding-right:48px!important}
 </style>
 </head>
 <body>
@@ -1204,7 +1211,7 @@ window.addEventListener('error',()=>hideSplash());</script>
 
     <section id="v-ricette" class="vh" hidden>
       <div class="ahead"><div class="in"><div class="aht"><h2>Ricette</h2><span class="acnt" id="recCnt"></span></div>
-        <span class="sw"><input type="search" id="recQ" placeholder="&nbsp;&nbsp;&nbsp;Cerca una ricetta" autocomplete="off"><i class="scur"></i></span></div></div>
+        <span class="sw"><input type="search" id="recQ" placeholder="&nbsp;&nbsp;&nbsp;Cerca una ricetta" autocomplete="off"><i class="scur"></i><button type="button" class="xclr" id="recQx" aria-label="Cancella ricerca" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></span></div></div>
       <div class="wrap">
         <div id="recList"></div></div>
       <div class="applybar"><button class="btn addbar" id="addRec"><span class="pl">+</span>Aggiungi Ricetta</button></div>
@@ -1214,7 +1221,7 @@ window.addEventListener('error',()=>hideSplash());</script>
 
     <section id="v-alimenti" class="vh" hidden>
       <div class="ahead"><div class="in"><div class="aht"><h2>Alimenti</h2><span class="acnt" id="foodCnt"></span></div>
-        <span class="sw"><input type="search" id="foodQ" placeholder="&nbsp;&nbsp;&nbsp;Cerca un alimento" autocomplete="off"><i class="scur"></i></span></div></div>
+        <span class="sw"><input type="search" id="foodQ" placeholder="&nbsp;&nbsp;&nbsp;Cerca un alimento" autocomplete="off"><i class="scur"></i><button type="button" class="xclr" id="foodQx" aria-label="Cancella ricerca" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></span></div></div>
       <div class="wrap">
         <div id="foodList"></div></div>
       <div class="applybar"><button class="btn addbar" id="addFood"><span class="pl">+</span>Aggiungi Alimento</button></div>
@@ -1287,7 +1294,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 392</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 393</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2304,6 +2311,10 @@ async function foodSheet(f,pre){
   draw();sig0=sig();
 }
 $('#foodQ').addEventListener('input',renderFoods);
+/* v393: X per cancellare la ricerca */
+[['#foodQ','#foodQx'],['#recQ','#recQx']].forEach(([i,x])=>{const inp=$(i),b=$(x);if(!inp||!b)return;const sync=()=>{b.hidden=!inp.value};inp.addEventListener('input',sync);
+  ['mousedown','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.preventDefault()));
+  b.addEventListener('click',e=>{e.preventDefault();inp.value='';sync();inp.dispatchEvent(new Event('input'));inp.focus()});sync()});
 $('#recQ').addEventListener('input',renderRecipes);
 $('#closeDay').onclick=()=>{if(S.parked){finishEdit();return}
   const t=sum(dayItems(S.day)),{target,margin}=S.settings;
