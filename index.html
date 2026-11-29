@@ -1206,6 +1206,10 @@ html.lightmode .tts .tb.on{background:var(--soft);border-color:var(--brand2);col
 html.lightmode .tts .tb .ic rect:first-child{fill:transparent}
 html.lightmode .tts .tb:not(.tbauto) .ic{width:21px;height:21px;margin-left:-3px}
 html.lightmode .tts .tb:not(.tbauto) .ic path,html.lightmode .tts .tb:not(.tbauto) .ic rect:not(:first-child){fill:currentColor}
+/* v401: Storico, giornata aperta: titoletti (RIEPILOGO, pasti) e ora del pasto nel verde `#4cc184` in chiaro e in scuro, in grassetto; la data resta com'era */
+#v-storico details.hday[open] b.ht,html.lightmode #v-storico details.hday[open] b.ht{color:#4cc184}
+#v-storico .hora{color:#4cc184;font-weight:700}
+#v-storico .hora small{color:var(--mute);font-weight:500}
 </style>
 </head>
 <body>
@@ -1327,7 +1331,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 400</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 401</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
