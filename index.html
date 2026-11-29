@@ -1332,7 +1332,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 412</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 413</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1932,7 +1932,7 @@ function ttsHTML(ix){return `<div class="tts"><button class="tb${ttsState(ix)===
 function mealBoxHTML(items,name,edit,tix,ora,data,opt){opt=opt||{};if(!items||!items.length)return'<div class="empty">Nessun alimento in questo pasto.</div>';
   const t=sum(items),row=(l,k,sub)=>`<div class="sr${sub?' sub':''}"><span>${l}${t.miss[k]&&t.has[k]?'<span class="ast">*</span>':''}</span><b>${fv(t,k,'g')}</b></div>`;
   const miss=items.filter(i=>KEYS.slice(1).some(k=>nn(i[k])===null));
-  return`<div class="lt">${opt.title||'Lista alimenti<br>Totale kcal e macro'}</div>`+(ora?`<div class="mora"><span class="mnm">${esc(name.toUpperCase())}</span><span class="mor">Ora del pasto: <b>${esc(ora)}</b>${data?`<small>${dShort(data)}</small>`:''}</span></div>`:'')+items.map((i,ix)=>`<div class="it it2"><div class="n"><span class="nnum">${ix+1}:</span>${edit?foodLink(i):esc(i.nome)}</div><div class="qa">${esc(i.quantita)}</div><div class="q">${srcTag(i)}</div><div class="k">${f0(i.kcal)} kcal</div>${edit?`<button class="x" ${opt.delAttr||'data-del'}="${ix}" aria-label="Elimina ${esc(i.nome)}">×</button>`:'<span></span>'}<div class="m">${mline(i)}</div></div>`).join('')+
+  return`<div class="lt">${opt.title||'Lista alimenti<br>Totale kcal e macro'}</div>`+`<div class="mora"><span class="mnm">${esc(name.toUpperCase())}</span>${ora?`<span class="mor">Ora del pasto: <b>${esc(ora)}</b>${data?`<small>${dShort(data)}</small>`:''}</span>`:''}</div>`+items.map((i,ix)=>`<div class="it it2"><div class="n"><span class="nnum">${ix+1}:</span>${edit?foodLink(i):esc(i.nome)}</div><div class="qa">${esc(i.quantita)}</div><div class="q">${srcTag(i)}</div><div class="k">${f0(i.kcal)} kcal</div>${edit?`<button class="x" ${opt.delAttr||'data-del'}="${ix}" aria-label="Elimina ${esc(i.nome)}">×</button>`:'<span></span>'}<div class="m">${mline(i)}</div></div>`).join('')+
     `<div class="sumt">${opt.sumLabel||'Totale kcal '+esc(name.toUpperCase())}: <b>${f0(t.kcal)} kcal</b></div><div class="sml">${row('Carboidrati','carboidrati')}${row('di cui zuccheri','zuccheri',1)}${row('Proteine','proteine')}${row('Grassi','grassi')}${row('di cui saturi','saturi',1)}${row('Fibre','fibre')}${row('Sale','sale')}</div>`+
     (miss.length?`<div class="missn">* Valori mancanti per: ${miss.map(i=>esc(i.nome)).join(', ')}. I totali segnati sono parziali.</div>`:'')+
     (tix!=null&&('speechSynthesis' in window)?'<div class="mtts">'+ttsHTML(tix)+'</div>':'')}
