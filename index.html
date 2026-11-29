@@ -1332,7 +1332,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 408</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 409</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1482,7 +1482,7 @@ const clean=i=>{const o={nome:String(i.nome||'Alimento'),quantita:withSpr(i.quan
 const SRC={alimenti:['ok','Valore Sicuro – Lista Alimenti'],ricetta:['ok','Valore Sicuro – Da Ricetta'],utente:['ok','Valore Sicuro – Imposto Da Te'],etichetta:['ok','Valore Sicuro – Foto Etichetta'],generico:['gen','Valore Generico – Stima IA'],foto:['gen','Valore Generico – Stima da Foto del Piatto'],non_trovato:['nf','Non Trovato – L\'IA Non Riconosce']};
 function srcTag(i){const f=i.fonte||(i.dalAlimenti?'alimenti':i.imposto?'utente':i.stima?'generico':'');const s=SRC[f];return s?` <span class="src ${s[0]}">(${s[1]})</span>`:''}
 /* v391: nelle risposte dell'IA le etichette «Aggiunto:», «Rimosso:», «Modificato:» (a inizio riga o frase) sono in grassetto; non altrove */
-function mdA(s){return md(String(s||'').replace(/\*\*(Aggiunto ingrediente|Modificato ingrediente|Eliminato ingrediente|Spostato ingrediente|Spostato alimento|Aggiunta nota|Modificata nota|Eliminata nota|Spostata nota|Nome ricetta impostato|Nome ricetta modificato|Nome ricetta eliminato|Aggiunto|Rimosso|Modificato):?\*\*:?/g,'$1:')).replace(/(^|<br>|[.;!?]\s)(Aggiunto ingrediente|Modificato ingrediente|Eliminato ingrediente|Spostato ingrediente|Spostato alimento|Aggiunta nota|Modificata nota|Eliminata nota|Spostata nota|Nome ricetta impostato|Nome ricetta modificato|Nome ricetta eliminato|Aggiunto|Rimosso|Modificato)( [^:\n<]{0,40})?:/g,'$1<b>$2$3:</b>')}
+function mdA(s){return md(String(s||'').replace(/\*\*(Aggiunto ingrediente|Modificato ingrediente|Eliminato ingrediente|Spostato ingrediente|Spostato alimento|Aggiunta nota|Modificata nota|Eliminata nota|Spostata nota|Sposta nota|Spostamento nota|Nome ricetta impostato|Nome ricetta modificato|Nome ricetta eliminato|Aggiunto|Rimosso|Modificato):?\*\*:?/g,'$1:')).replace(/(^|<br>|[.;!?]\s)(Aggiunto ingrediente|Modificato ingrediente|Eliminato ingrediente|Spostato ingrediente|Spostato alimento|Aggiunta nota|Modificata nota|Eliminata nota|Spostata nota|Sposta nota|Spostamento nota|Nome ricetta impostato|Nome ricetta modificato|Nome ricetta eliminato|Aggiunto|Rimosso|Modificato)( [^:\n<]{0,40})?:/g,'$1<b>$2$3:</b>')}
 function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\n/g,'<br>')}
 
 /* v302: il messaggio compare sempre un po' sopra la barra più alta in basso (riga dei pasti con il +, «Aggiungi Alimento/Ricetta», «Applica…», campo di scrittura delle ricette), senza sovrapporsi */
@@ -2270,7 +2270,31 @@ Le note attuali sono NUMERATE (1:, 2:, 3:…) solo per riconoscerle: l'utente pu
 Restituisci in "note" il testo COMPLETO aggiornato delle note: aggiungi quello che l'utente dice, correggi gli errori di dettatura, scrivi in modo ordinato e breve (frasi corte, una indicazione per riga, numeri e unità chiari, es. "Forno statico 200 °C per 15-18 minuti"). Se chiede di togliere o cambiare qualcosa, fallo. Non togliere altro senza richiesta. Non parlare di ingredienti o calorie e non inventare indicazioni che l'utente non ha dato.
 Le note si possono anche SPOSTARE: «sposta la nota 4 al posto della 2», «metti la 4 al posto della 2», «porta l'ultima nota in cima», «scambia la 1 con la 3». Spostare la nota N alla posizione M significa toglierla da N e inserirla in M, con le altre che scorrono; «scambia» vuol dire invertire le due. Restituisci in "note" l'ordine nuovo senza cambiare il testo delle note.
 In "reply" scrivi in italiano, brevissimo, una riga per ogni azione, che INIZIA con una di queste etichette esatte seguita da due punti (mai sinonimi): "Aggiunta nota:", "Modificata nota:", "Eliminata nota:", "Spostata nota:". Nel reply di' SOLO cosa hai fatto: mai la nuova numerazione e mai le altre note (le rinumera l'app e le mostra la tabella). Dopo i due punti indica il numero e il testo (es. "Eliminata nota 2: impastare 10 minuti", "Spostata nota 4 al posto 2: forno 200 gradi").`;
-async function recNoteSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text||!RD||RD.busy)return;const d=RD;d.busy=true;ta.value='';ta.style.height='';$('#rSend').disabled=true;$('#rNoteSt').textContent='Aggiorno le note…';
+/* v409: lo spostamento/scambio delle note lo esegue l'app (non l'IA): «sposta la nota 4 al posto della 1», «da posizione 4 a posizione 1», «scambia la 1 con la 3», «porta l'ultima in cima» */
+const NUMW={uno:1,prima:1,primo:1,due:2,seconda:2,secondo:2,tre:3,terza:3,terzo:3,quattro:4,quarta:4,quarto:4,cinque:5,quinta:5,quinto:5,sei:6,sesta:6,sesto:6,sette:7,settima:7,settimo:7,otto:8,ottava:8,ottavo:8,nove:9,nona:9,nono:9,dieci:10,decima:10,decimo:10};
+function parseNoteMove(text,n){const t=' '+String(text||'').toLowerCase().replace(/[:;,]/g,' ')+' ';
+  if(!/\b(sposta\w*|scambia\w*|inverti\w*|metti|mettere|porta|portare|piazza\w*|inserisci)\b/.test(t))return null;
+  const re=/\b(?:ultima|ultimo|(\d+)|(uno|prima|primo|due|seconda|secondo|tre|terza|terzo|quattro|quarta|quarto|cinque|quinta|quinto|sei|sesta|sesto|sette|settima|settimo|otto|ottava|ottavo|nove|nona|nono|dieci|decima|decimo))\b/g;
+  const nums=[];let m;while((m=re.exec(t))){const w=m[0];let v=w==='ultima'||w==='ultimo'?n:m[1]?+m[1]:NUMW[m[2]];
+    if(w==='prima'&&/^\s+(della|di|del|dello|dei|delle)\b/.test(t.slice(m.index+w.length)))continue;/* «prima della 2» = preposizione */
+    if(w==='sei'&&!/\bnot[ae]\b/.test(t.slice(Math.max(0,m.index-12),m.index+w.length+12)))continue;
+    nums.push({v,i:m.index,len:w.length})}
+  const top=/\b(in cima|in testa|all'inizio|per prima|all inizio)\b/.test(t),bot=/\b(in fondo|alla fine|per ultima|in coda)\b/.test(t);
+  if(/\b(scambia\w*|inverti\w*)\b/.test(t)&&nums.length>=2){const a=nums[0].v,b=nums[1].v;if(a>=1&&b>=1&&a<=n&&b<=n&&a!==b)return{swap:[a,b]}}
+  if(!nums.length)return null;const from=nums[0].v;let to=null;
+  if(nums.length>=2){const g=t.slice(nums[0].i+nums[0].len,nums[1].i);to=nums[1].v;
+    const pre=/\bprima\b/.test(g),post=/\bdopo\b/.test(g);
+    if(pre)to=from>to?to:to-1;else if(post)to=from>to?to+1:to}
+  else if(top)to=1;else if(bot)to=n;
+  if(to==null||from<1||to<1||from>n||to>n||from===to)return null;
+  return{from,to}}
+function applyNoteMove(d,mv){const L=recNoteLines(d);let r;
+  if(mv.swap){const[a,b]=mv.swap;const x=L[a-1];L[a-1]=L[b-1];L[b-1]=x;r='Spostata nota '+a+' al posto '+b+': scambiate le note '+a+' e '+b}
+  else{const[x]=L.splice(mv.from-1,1);L.splice(mv.to-1,0,x);r='Spostata nota '+mv.from+' al posto '+mv.to+': '+x}
+  d.note=L.join('\n');return r}
+async function recNoteSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text||!RD||RD.busy)return;const d=RD;d.busy=true;
+  {const L0=($('#rNoteTa').value||'').split('\n').map(x=>x.trim()).filter(Boolean),mv=parseNoteMove(text,L0.length);if(mv){const dd={note:L0.join('\n')},r=applyNoteMove(dd,mv);ta.value='';ta.style.height='';$('#rNoteTa').value=dd.note;d.noteDraft=dd.note;$('#rNoteSt').textContent=r;d.busy=false;$('#rSend').disabled=false;return}}
+ta.value='';ta.style.height='';$('#rSend').disabled=true;$('#rNoteSt').textContent='Aggiorno le note…';
   const cur=($('#rNoteTa').value||'');
   try{const o=await geminiRicetta(SYS_RNOTE,[{role:'user',parts:[{text:`Note attuali:\n${cur||'(nessuna)'}\n\nMessaggio dell'utente: ${text}`}]}],SCHEMA_RNOTE);
     if(RD===d&&$('#rNoteTa')){$('#rNoteTa').value=String(o.note||cur);d.noteDraft=$('#rNoteTa').value;$('#rNoteSt').textContent=o.reply||'Note aggiornate.'}}
@@ -2282,7 +2306,8 @@ const NOTE_OTHER=/\b(totale|ingredient\w*|porzion\w*|kcal|calorie|macro|tutto|tu
 const NOTE_CMD=/^\s*(per favore\s+)?((aggiungi|aggiungere|scrivi|scrivere|metti|mettere|segna|segnare|annota|annotare|inserisci|togli|cancella|elimina|modifica|correggi|cambia)\b[^.?!]{0,40}?\b(alle|nelle|nella|dalle|dalla|in|le)\s+note\b|(nelle|alle|sulle)\s+note\b|(togli|cancella|elimina|rimuovi|modifica|correggi|cambia|sostituisci)\w*\b[^.?!]{0,30}\bnot[ae]\b|(sposta|spostare|scambia|scambiare|inverti|invertire|metti|mettere|porta|portare|piazza|piazzare|inserisci|inserire)\w*\b[^.?!]{0,60}\bnot[ae]\b|(metti|mettere|porta|portare|sposta|spostare)\w*\b[^.?!]{0,30}(\b(la|il|nota)\s+|\bl')(n\.?\s*|numero\s+)?(\d+|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|prima|seconda|terza|quarta|quinta|sesta|settima|ottava|ultima)\b[^.?!]{0,30}\b(al posto|prima della|dopo la|in posizione|in cima|in fondo))/i;
 async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text||!RD||RD.busy)return;autoPend=null;
   RD.chat.push({role:'u',text});ta.value='';ta.style.height='';RD.busy=true;recRefresh(true);const d=RD;
-  if(NOTE_CMD.test(text)){try{const o=await geminiRicetta(SYS_RNOTE,[{role:'user',parts:[{text:`Note attuali (numerate: l'utente può dire «nota 2», «la prima nota», «l'ultima»…):\n${recNoteLines(d).map((x,i)=>(i+1)+': '+x).join('\n')||'(nessuna)'}\n\nMessaggio dell'utente: ${text}`}]}],SCHEMA_RNOTE);
+  if(NOTE_CMD.test(text)||parseNoteMove(text,recNoteLines(d).length)){const mv=parseNoteMove(text,recNoteLines(d).length);if(mv){const r=applyNoteMove(d,mv);d.chat.push({role:'a',text:r,show:['note']});d.busy=false;if(RD!==d)return;recRefresh(true);const last=d.chat.length-1;autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
+    try{const o=await geminiRicetta(SYS_RNOTE,[{role:'user',parts:[{text:`Note attuali (numerate: l'utente può dire «nota 2», «la prima nota», «l'ultima»…):\n${recNoteLines(d).map((x,i)=>(i+1)+': '+x).join('\n')||'(nessuna)'}\n\nMessaggio dell'utente: ${text}`}]}],SCHEMA_RNOTE);
       const nOld=recNoteLines(d).length;d.note=String(o.note||d.note||'');const nNew=recNoteLines(d).length;d.chat.push({role:'a',text:(o.reply||(nNew>nOld?'Aggiunta nota: ':nNew<nOld?'Eliminata nota: ':'Modificata nota: ')+'note aggiornate.'),show:['note']})}
     catch(e){d.chat.push({role:'a',text:e.message,err:true})}
     d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
