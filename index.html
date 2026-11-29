@@ -1207,8 +1207,9 @@ html.lightmode .tts .tb .ic rect:first-child{fill:transparent}
 html.lightmode .tts .tb:not(.tbauto) .ic{width:21px;height:21px;margin-left:-3px}
 html.lightmode .tts .tb:not(.tbauto) .ic path,html.lightmode .tts .tb:not(.tbauto) .ic rect:not(:first-child){fill:currentColor}
 /* v401: Storico, giornata aperta: titoletti (RIEPILOGO, pasti) e ora del pasto nel verde `#4cc184` in chiaro e in scuro, in grassetto; la data resta com'era */
-#v-storico details.hday[open] b.ht,html.lightmode #v-storico details.hday[open] b.ht{color:#4cc184}
-#v-storico .hora{color:#4cc184;font-weight:700}
+#v-storico details.hday[open] b.ht{color:#4cc184}
+html.lightmode #v-storico details.hday[open] b.ht{color:#3e6651} /* v402: chiaro = verde della pillola «Restano X kcal»; l'ora è bianca/nera come le kcal */
+#v-storico .hora{color:var(--ink);font-weight:700}
 #v-storico .hora small{color:var(--mute);font-weight:500}
 </style>
 </head>
@@ -1331,7 +1332,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 401</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 402</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1953,10 +1954,10 @@ function renderHist(){fdKill();
     return`<details class="card hday"><summary><span class="nm"><span class="dot" style="background:var(--${st})"></span>${(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>su ${f0(h.target)}</small></span></summary>
     <div class="hstat"><span class="hleft ${st==='ok'?'ok':st==='warn'?'warn':'bad'}">${st==='ok'?`Restano ${f0(h.target-t.kcal)} kcal`:st==='warn'?`Bonus di ${f0(t.kcal-h.target)} kcal`:`Oltre di ${f0(t.kcal-max)} kcal`}</span></div>
     <div style="margin-top:12px"><b class="ht">Riepilogo:</b> <b class="hm">${f0(t.kcal)} kcal</b></div>
-    <div class="hm hmac" style="margin-top:2px">${mlines(t)}</div>
+    <div class="hm hmac" style="margin-top:8px">${mlines(t)}</div>
     <div class="hm" style="margin-top:12px">Aperta: ${fdt(h.start)}${h.end?`<br>Chiusa: ${fdt(h.end)}`:''}</div>
-    ${(()=>{const F=h.full||{},ks=orderKeys(Object.keys(h.meals).map(k=>k==='spuntino'?'spuntino1':k));return sortByTime(ks,F,h.start)})().map(k=>{const l=mealName(k);const it=(h.meals[k]||(k==='spuntino1'?h.meals.spuntino:null)||[]);if(!it.length)return'';const mt=sum(it),ora=h.full&&h.full[k]&&h.full[k].ora,odata=h.full&&h.full[k]&&h.full[k].data;return`<div style="margin-top:10px"><b class="ht">${l}:</b> <b class="hm">${f0(mt.kcal)} kcal</b>${ora?`<span class="hora">ore ${esc(ora)}${odata?` <small>(${dShort(odata)})</small>`:''}</span>`:''}${it.map(i=>`<div class="hm">• ${esc(i.nome)} ${esc(i.quantita)} — ${f0(i.kcal)} kcal</div>`).join('')}</div>`}).join('')}
-    <div class="row between" style="margin-top:14px"><button class="btn sm ghost std2" data-collapse>Annulla</button><span class="row" style="margin:0"><button class="btn sm ghost std2" data-edithist="${ix}">Modifica</button><button class="btn sm ghost std2" data-delhist="${ix}">Elimina</button></span></div></details>`}).join('')
+    ${(()=>{const F=h.full||{},ks=orderKeys(Object.keys(h.meals).map(k=>k==='spuntino'?'spuntino1':k));return sortByTime(ks,F,h.start)})().map(k=>{const l=mealName(k);const it=(h.meals[k]||(k==='spuntino1'?h.meals.spuntino:null)||[]);if(!it.length)return'';const mt=sum(it),ora=h.full&&h.full[k]&&h.full[k].ora,odata=h.full&&h.full[k]&&h.full[k].data;return`<div style="margin-top:24px"><b class="ht">${l}:</b> <b class="hm">${f0(mt.kcal)} kcal</b>${ora?`<span class="hora">ore ${esc(ora)}${odata?` <small>(${dShort(odata)})</small>`:''}</span>`:''}${it.map((i,x)=>`<div class="hm"${x===0?' style="margin-top:8px"':''}>• ${esc(i.nome)} ${esc(i.quantita)} — ${f0(i.kcal)} kcal</div>`).join('')}</div>`}).join('')}
+    <div class="row between" style="margin-top:46px"><button class="btn sm ghost std2" data-collapse>Annulla</button><span class="row" style="margin:0"><button class="btn sm ghost std2" data-edithist="${ix}">Modifica</button><button class="btn sm ghost std2" data-delhist="${ix}">Elimina</button></span></div></details>`}).join('')
     :'<div class="empty">Qui trovi le giornate chiuse (conservate per il periodo scelto nelle Impostazioni). Usa «Nuova Giornata Alimentare» nel Diario quando hai finito di mangiare.</div>';
   document.querySelectorAll('#histList details.hday').forEach(d=>bindCloseDetails(d));
 }
