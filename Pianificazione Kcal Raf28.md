@@ -1,12 +1,12 @@
 # Pianificazione KalRaf28
 
-*Documento ricostruito il 25/11/2026 dal codice del repository e dalle decisioni prese durante lo sviluppo. Aggiornato alla versione 405 (29/11/2026).*
+*Documento ricostruito il 25/11/2026 dal codice del repository e dalle decisioni prese durante lo sviluppo. Aggiornato alla versione 406 (29/11/2026).*
 
 ---
 
 ## 🔁 PROMPT DI RIPRESA (da incollare in una nuova chat)
 
-> Sto sviluppando **Kcal** (nome del repository e del progetto: **KalRaf28**; titolo interno "Diario Calorie"), una web app personale per contare kcal e macronutrienti usando l'API di Gemini. È online su **https://raf28.github.io/KalRaf28** ed è pubblicata dal repository GitHub **raf28/KalRaf28**: è tutta in un unico file `index.html` (HTML + CSS + JavaScript, nessun framework e nessun server), più `manifest.webmanifest`, `sw.js` (service worker), `privacy.html`, la cartella `icone/` e questo documento (`Pianificazione Kcal Raf28.md`). La versione attuale è la **405**.
+> Sto sviluppando **Kcal** (nome del repository e del progetto: **KalRaf28**; titolo interno "Diario Calorie"), una web app personale per contare kcal e macronutrienti usando l'API di Gemini. È online su **https://raf28.github.io/KalRaf28** ed è pubblicata dal repository GitHub **raf28/KalRaf28**: è tutta in un unico file `index.html` (HTML + CSS + JavaScript, nessun framework e nessun server), più `manifest.webmanifest`, `sw.js` (service worker), `privacy.html`, la cartella `icone/` e questo documento (`Pianificazione Kcal Raf28.md`). La versione attuale è la **406**.
 >
 > Gestisco il progetto **dallo smartphone** (Google Pixel 8, Chrome Android). Claude ha l'accesso in scrittura al repository (app GitHub "Claude" installata su KalRaf28) e può pubblicare direttamente le modifiche; in alternativa le carico io con "Add files via upload". In quel caso voglio sempre **il file `index.html` completo**, pronto da caricare, mai pezzi di codice da incollare a mano. A ogni modifica il numero di versione va aumentato di uno in fondo alla pagina Impostazioni ("Versione App: NN") e il commit si chiama "vNN: descrizione breve".
 >
@@ -55,7 +55,7 @@ KalRaf28 è un diario alimentare personale. Al posto di contare le calorie nelle
 - **Mai spese extra per l'API** oltre all'abbonamento.
 - In futuro forse un'APK.
 
-## 3. Come funziona oggi (v405): sezioni
+## 3. Come funziona oggi (v406): sezioni
 
 La barra in basso ha 5 voci: **Diario · Alimenti · Ricette · Storico · Impostazioni** (Preimpostati tolto nella v53). La voce attiva è evidenziata con una pillola verde `#2f8f5c`.
 
@@ -502,6 +502,7 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
   - **v277:** ordine dei pasti più sicuro per quelli salvati tra la v273 e la v275 (con l'ora ma senza data): il loro giorno è quello di apertura della giornata, o il successivo se l'ora viene prima dell'apertura, invece della regola fissa delle 4:00. Provato con l'orologio simulato alle 18:00: colazione 08:00, spuntino 10:30, spuntino 16:00 nell'ordine giusto.
   - **v278: sezione Ricette con la grafica degli Alimenti.** Testata con titolo e conteggio ("N salvate"), ricerca "Cerca una ricetta", elenco alfabetico con le lettere, pillole, frecce e pillola "Aggiungi Ricetta" con il +, identici agli Alimenti in chiaro e in scuro (62 regole CSS duplicate per `#v-ricette`; `alimSticky()` / `alimStuck()` valgono per entrambe le sezioni). Il + apre la finestra "Aggiungi Ricetta" con Annulla e Salva disattivato. Tolte la barra Ricettario / Crea Ricetta e la vecchia chat. Nella finestra degli Alimenti il titolo ora è "Aggiungi Alimento" (e "Modifica Alimento").
   - **v375:** **Modalità scura: il bordino sottilissimo (1 px) è bianco `#fff` ovunque** (Impostazioni: campi numerici, chiave API e tendine; finestre «vuote»; bolle di risposta dell'IA nelle chat; Aggiungi/Modifica Alimento; nome della ricetta nascosto). **In chiaro resta verde `#2c6a49`.** Aggiorna lo standard «bordino sottilissimo»: chiaro verde #2c6a49, scuro bianco #fff, sempre 1 px.
+  - **v406:** **Ricette: ogni procedimento va nelle note.** Prompt `SYS_RICETTA` (NOTE AUTOMATICHE) rafforzato: passaggi, azioni in ordine («come prima cosa affetta sottili le zucchine», «poi metti le patate in acqua fredda per 10 minuti», «il procedimento prevede…»), tempi, temperature, tagli, accortezze, conservazione, con qualunque sinonimo, diventano note (una per passaggio, nell'ordine detto); un passaggio che nomina un ingrediente senza quantità non è un ingrediente da aggiungere. Il reply dice solo «Aggiunta nota:» e poi compare la tabella delle note; l'utente riordina le note a parole (v404).
   - **v405:** **Alimenti e ingredienti numerati** («1:», «2:»…) in tutte le tabelle (Lista alimenti del Diario, tabelle in chat, ricetta in editor/chat/salvata); Ascolta li legge («Alimento 1, …», «Ingrediente 1, …»). Togliendone uno, gli altri si rinumerano da soli. **Riconoscimento e spostamento da parte dell'IA** (prompt `SYS_MEAL` e `SYS_RICETTA`): «togli l'alimento 2», «il terzo ingrediente», «metti l'alimento 3 al posto dell'1», «porta il 2 in fondo», «scambia il 1 con il 3»; nuove etichette in grassetto **«Spostato alimento:»** (Diario) e **«Spostato ingrediente:»** (Ricette). **Regola dei messaggi:** quando l'IA toglie o sposta un alimento, un ingrediente o una nota dice SOLO cosa ha tolto o spostato, mai la nuova numerazione né le altre voci: le rinumera l'app e le mostra la tabella che compare subito dopo (anche per le note, `SYS_RNOTE`).
   - **v404:** **Chat delle Ricette: etichette in grassetto per ogni azione** (`mdA()`, prompt `SYS_RICETTA` e `SYS_RNOTE`): ingredienti «**Aggiunto ingrediente:**», «**Modificato ingrediente:**», «**Eliminato ingrediente:**»; nome «**Nome ricetta impostato:**» (prima non c'era), «**Nome ricetta modificato:**», «**Nome ricetta eliminato:**» (l'app aggiunge la riga se l'IA la dimentica); note «**Aggiunta nota:**», «**Modificata nota:**», «**Eliminata nota:**», «**Spostata nota:**». Il Diario resta con Aggiunto/Rimosso/Modificato. **Dopo ogni azione sulle note compare subito la tabella delle note** (anche quando la nota è aggiunta insieme agli ingredienti). **Spostare le note:** «metti la 4 al posto della 2», «sposta la nota 4…», «scambia la 1 con la 3», «porta l'ultima nota in cima» (`NOTE_CMD` + prompt: la nota N va in posizione M e le altre scorrono; «scambia» inverte). Le etichette sono in grassetto anche nei messaggi senza tabella.
   - **v403:** Storico aperto, **in chiaro** i titoletti (RIEPILOGO, pasti) passano da `#3e6651` al verde della testata `#1f4d35` (sfondo di «Diario» e della «i»); in scuro restano `#4cc184`.
@@ -630,7 +631,7 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
   - Altri ritocchi della giornata (v64–v79): icone del composer in cerchi verde scuro, voce attiva della barra in basso con pillola verde, pulsanti in modalità chiara nello stesso verde, testi di aiuto con le parti in grassetto, tolti i bordi rossi.
 
 
-**Stato:** online, **app finita e collaudata (29/11/2026, v405)**. Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
+**Stato:** online, **app finita e collaudata (29/11/2026, v406)**. Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
 
 ---
 
