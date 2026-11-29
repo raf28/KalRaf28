@@ -1092,7 +1092,7 @@ html.lightmode .foodsheet .fcur{left:23px;top:10px}
 /* v353: BORDINO SOTTILISSIMO (standard): 1 px verde #2c6a49. In Impostazioni su obiettivo kcal, margine, chiave API, modello principale, riserva 1 e 2 e «Conserva le Giornate Alimentari per»; forme invariate */
 #v-impost input[type=number],#v-impost input[type=password],#v-impost select{border:1px solid #2c6a49!important}
 /* v354: Ricette aperta: i tondi «+A» e «Condividi Ricetta» insieme al centro, sopra Annulla / Modifica / Elimina (chiaro e scuro) */
-#recList .rshr{justify-content:space-between;gap:0}
+#recList .rshr{justify-content:space-between;gap:0;margin-bottom:28px} /* v397: spazio sotto le scritte dei due tondi raddoppiato (14→28 px) */
 #recList .rsc{width:clamp(70px,22vw,90px)} /* v356: «+A» centrato sopra Annulla, «Condividi» centrato sopra Elimina (stessa larghezza dei tasti sotto) */
 #v-impost p,#v-impost p.hm,#v-impost .f p,#v-impost #gdInfo,#v-impost #modelInfo{font-size:16.5px!important;line-height:1.5!important;color:var(--ink)!important} /* v357: testi di spiegazione delle Impostazioni grandi come nelle info */
 #v-alimenti details.food[open] table.vt td,#v-alimenti details.food[open] table.vt tr.sub td,#v-ricette details.food[open] .it2 .m,#v-ricette details.food[open] .sr.sub span,#v-ricette details.food[open] .sr.sub b,#v-ricette details.food[open] .rnit .n{font-size:16px!important} /* v357: testi piccoli delle pillole aperte (Alimenti, Ricette) almeno come nello Storico */
@@ -1184,6 +1184,20 @@ html:not(.lightmode) .mtw .xchat,html:not(.lightmode) .rtw .xchat{border-color:#
 #msg:not(:placeholder-shown),#rMsg:not(:placeholder-shown){padding-right:46px!important}
 .toast .tundo{margin-left:14px;border:0;border-radius:99px;background-color:#1f4d35;background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));color:#fff;font:inherit;font-weight:700;padding:3px 12px;cursor:pointer}
 .toast.tu{display:flex;align-items:center;white-space:nowrap}
+
+/* v397: X piccola in ogni campo di Aggiungi/Modifica Alimento (senza Annulla); nella chat X + «Testo cancellato» con Annulla come nel Diario */
+.fw{position:relative;display:block}
+.fw>input,.fw>textarea{width:100%;box-sizing:border-box}
+.fw>input:not(:placeholder-shown),.fw>textarea:not(:placeholder-shown){padding-right:44px!important}
+.xfld{display:none;position:absolute;right:12px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer;z-index:2}
+html:not(.lightmode) .xfld{border-color:#fff;color:#fff}
+.xfld svg{width:9px;height:9px}
+.fw>input:not(:placeholder-shown)~.xfld,.fw>textarea:not(:placeholder-shown)~.xfld{display:flex}
+.xfld,.xfld.pressed,.xfld:active{transform:none!important;transition:none!important}
+.foodsheet .tw .xchat{display:none;position:absolute;right:14px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer;z-index:2}
+html:not(.lightmode) .foodsheet .tw .xchat{border-color:#fff;color:#fff}
+.foodsheet #fTxt:not(:placeholder-shown)~.xchat{display:flex}
+.foodsheet #fTxt:not(:placeholder-shown){padding-right:46px!important}
 </style>
 </head>
 <body>
@@ -1305,7 +1319,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 396</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 397</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1464,7 +1478,8 @@ function toastErr(t){const d=document.createElement('div');d.className='toast te
 function toastUndo(t,fn){const d=document.createElement('div');d.className='toast tu';d.style.bottom=toastBottom()+'px';d.innerHTML='<span></span><button type="button" class="tundo">Annulla</button>';d.firstChild.textContent=t;
   d.querySelector('.tundo').addEventListener('click',()=>{d.remove();fn()});document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 /* v394: X nelle chat: svuota il campo, ferma il microfono, «Testo cancellato» con Annulla */
-document.addEventListener('pointerdown',e=>{if(e.target.closest('.xchat'))e.preventDefault()},true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.xchat,.xfld'))e.preventDefault()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.xfld');if(!b)return;e.preventDefault();e.stopPropagation();const f=b.parentNode.querySelector('input,textarea');if(!f||!f.value)return;f.value='';f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}));try{f.focus()}catch(err){}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.xchat');if(!b)return;e.preventDefault();e.stopPropagation();
   const ta=b.parentNode.querySelector('textarea');if(!ta||!ta.value)return;const old=ta.value;
   try{stopDictation()}catch(err){}
@@ -2283,15 +2298,16 @@ async function foodSheet(f,pre){
   let txt='',card=f?{...f}:pre?{...pre}:{nome:'',riferimento:'',note:''},busy=false,st='',stErr=false,auto=!pre,pend=false,tmr=null;
   const MIC='<div class="fside"><button class="ib mic" id="fMic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ib send" id="fSend" aria-label="Prepara la scheda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>';
   const grab=()=>{const t=$('#fTxt');if(t)txt=t.value;if(card&&$('#ffN')){card.nome=$('#ffN').value;card.riferimento=$('#ffR').value;card.note=$('#ffNote').value;FKEYS.forEach(([k])=>card[k]=$('#ff_'+k).value)}};
+  const fw=h=>`<span class="fw">${h}<button type="button" class="xfld" tabindex="-1" aria-label="Cancella"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></span>`;/* v397: X piccola in ogni campo della scheda */
   const cardHtml=()=>!card?'':`<div class="card" style="margin-top:6px"><h3 style="font-size:16px">Scheda alimento</h3>
-    <div class="f"><label for="ffN">Nome</label><input type="text" id="ffN" placeholder="* Campo obbligatorio" value="${esc(card.nome||'')}"></div>
-    <div class="f"><label for="ffR">Valori riferiti a</label><input type="text" id="ffR" placeholder="* Campo obbligatorio (peso in grammi o porzione)" value="${esc(card.riferimento||'')}"></div>
-    <div class="fgrid">${FKEYS.map(([k,l,u])=>`<div><label for="ff_${k}">${l} (${u})</label><input type="number" inputmode="decimal" step="any" id="ff_${k}"${k==='kcal'?' placeholder="* Obbligatorio"':''} value="${card[k]===null||card[k]===undefined?'':esc(card[k])}"></div>`).join('')}</div>
-    <div class="f" style="margin:12px 0 0"><label for="ffNote">Note</label><textarea id="ffNote" class="ta" rows="2">${esc(card.note||'')}</textarea></div></div>`;
+    <div class="f"><label for="ffN">Nome</label>${fw(`<input type="text" id="ffN" placeholder="* Campo obbligatorio" value="${esc(card.nome||'')}">`)}</div>
+    <div class="f"><label for="ffR">Valori riferiti a</label>${fw(`<input type="text" id="ffR" placeholder="* Campo obbligatorio (peso in grammi o porzione)" value="${esc(card.riferimento||'')}">`)}</div>
+    <div class="fgrid">${FKEYS.map(([k,l,u])=>`<div><label for="ff_${k}">${l} (${u})</label>${fw(`<input type="number" inputmode="decimal" step="any" id="ff_${k}" placeholder="${k==='kcal'?'* Obbligatorio':' '}" value="${card[k]===null||card[k]===undefined?'':esc(card[k])}">`)}</div>`).join('')}</div>
+    <div class="f" style="margin:12px 0 0"><label for="ffNote">Note</label>${fw(`<textarea id="ffNote" class="ta" rows="2" placeholder=" ">${esc(card.note||'')}</textarea>`)}</div></div>`;
   let draw=()=>{sheet(`<h3>${f?'Modifica Alimento':'Aggiungi Alimento'}</h3>
     <div class="card modeblk"><h3 style="font-size:16px">Modalità compilazione</h3><div class="row modes"><button class="btn sm ghost two ${auto?'sel':''}" id="fGo">${auto?'<i class="chk">✓</i>':''}Compila scheda Automaticamente<small>da foto, testo o voce</small></button><button class="btn sm ghost two ${!auto?'sel':''}" id="fMan">${!auto?'<i class="chk">✓</i>':''}Compila scheda Manualmente<small>scrivi tu tutti i valori</small></button></div></div>
     ${slotsHtml(ph)}
-    <div class="card chatblk"><h3 style="font-size:16px">Chat</h3><div class="fin"><div class="tw"><textarea id="fTxt" class="ta" rows="5" placeholder="Scrivi o detta nome, marca, valori e precisazioni. Es. «Prosciutto cotto Rovagnati, per 100 grammi: 135 kcal…»">${esc(txt)}</textarea><i class="fcur"></i></div>${MIC}</div></div>
+    <div class="card chatblk"><h3 style="font-size:16px">Chat</h3><div class="fin"><div class="tw"><textarea id="fTxt" class="ta" rows="5" placeholder="Scrivi o detta nome, marca, valori e precisazioni. Es. «Prosciutto cotto Rovagnati, per 100 grammi: 135 kcal…»">${esc(txt)}</textarea><i class="fcur"></i><button type="button" class="xchat" aria-label="Cancella testo" tabindex="-1"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>${MIC}</div></div>
     ${stErr?'<div class="tts" style="margin:0 0 6px"><button class="tb" id="fRetry">↻ Riprova</button></div>':''}<p class="hm" id="fSt"${st?'':' hidden'}>${esc(st)}</p>
     ${cardHtml()}
     <div class="row between"><button class="btn sm ghost std2" id="ffCancel">Annulla</button><button class="btn std2" id="ffSave" ${card?'':'disabled'}>Salva</button></div>
@@ -2749,10 +2765,10 @@ try{history.replaceState({v:'diario'},'')}catch(e){}
 
 /* v237: effetto pressione uniforme. Aggiunge la classe "pressed" al tocco (anche dove il browser non mostra :active, per esempio nella riga dei pasti che scorre) e la toglie dopo almeno 120 ms */
 (function(){let cur=null,t0=0,last=null;const off=()=>{if(!cur)return;const b=cur;cur=null;const w=Math.max(0,160-(Date.now()-t0));setTimeout(()=>b.classList.remove('pressed'),w)};
- document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.matches('.xclr,.xchat'))return;cur=b;t0=Date.now();b.classList.add('pressed')},{passive:true});
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.matches('.xclr,.xchat,.xfld'))return;cur=b;t0=Date.now();b.classList.add('pressed')},{passive:true});
  /* v239: molti tasti (Annulla, Elimina, Salva, Modifica giornata…) chiudono la finestra o ridisegnano la pagina subito, e il rimbalzo non si vedeva.
     Se il tocco è stato molto breve, l'azione parte con un piccolo ritardo (fino a 110 ms) così il tasto fa in tempo a rimbalzare. */
- document.addEventListener('pointerdown',e=>{const bb=e.target.closest('button');last=bb&&!bb.matches('.xclr,.xchat')?bb:null},{passive:true,capture:true});/* v396: le X per cancellare non rimbalzano e non hanno ritardo */
+ document.addEventListener('pointerdown',e=>{const bb=e.target.closest('button');last=bb&&!bb.matches('.xclr,.xchat,.xfld')?bb:null},{passive:true,capture:true});/* v396: le X per cancellare non rimbalzano e non hanno ritardo */
  /* v257: ascoltato su window (fase di cattura) così parte PRIMA di tutti gli altri ascoltatori del documento: prima il tasto AUTO
     riceveva sia il tocco vero sia quello ritardato e si attivava e disattivava subito (sembrava non funzionare). */
  window.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.closest('nav')||b!==last)return;
