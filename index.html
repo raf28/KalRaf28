@@ -1092,7 +1092,7 @@ html.lightmode .foodsheet .fcur{left:23px;top:10px}
 /* v353: BORDINO SOTTILISSIMO (standard): 1 px verde #2c6a49. In Impostazioni su obiettivo kcal, margine, chiave API, modello principale, riserva 1 e 2 e «Conserva le Giornate Alimentari per»; forme invariate */
 #v-impost input[type=number],#v-impost input[type=password],#v-impost select{border:1px solid #2c6a49!important}
 /* v354: Ricette aperta: i tondi «+A» e «Condividi Ricetta» insieme al centro, sopra Annulla / Modifica / Elimina (chiaro e scuro) */
-#recList .rshr{justify-content:space-between;gap:0;margin-bottom:28px} /* v397: spazio sotto le scritte dei due tondi raddoppiato (14→28 px) */
+#recList .rshr{justify-content:space-between;gap:0;margin-bottom:42px} /* v397-v398: spazio sotto le scritte dei due tondi: 14→28→42 px */
 #recList .rsc{width:clamp(70px,22vw,90px)} /* v356: «+A» centrato sopra Annulla, «Condividi» centrato sopra Elimina (stessa larghezza dei tasti sotto) */
 #v-impost p,#v-impost p.hm,#v-impost .f p,#v-impost #gdInfo,#v-impost #modelInfo{font-size:16.5px!important;line-height:1.5!important;color:var(--ink)!important} /* v357: testi di spiegazione delle Impostazioni grandi come nelle info */
 #v-alimenti details.food[open] table.vt td,#v-alimenti details.food[open] table.vt tr.sub td,#v-ricette details.food[open] .it2 .m,#v-ricette details.food[open] .sr.sub span,#v-ricette details.food[open] .sr.sub b,#v-ricette details.food[open] .rnit .n{font-size:16px!important} /* v357: testi piccoli delle pillole aperte (Alimenti, Ricette) almeno come nello Storico */
@@ -1319,7 +1319,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 397</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 398</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1469,7 +1469,7 @@ const clean=i=>{const o={nome:String(i.nome||'Alimento'),quantita:withSpr(i.quan
 const SRC={alimenti:['ok','Valore Sicuro – Lista Alimenti'],ricetta:['ok','Valore Sicuro – Da Ricetta'],utente:['ok','Valore Sicuro – Imposto Da Te'],etichetta:['ok','Valore Sicuro – Foto Etichetta'],generico:['gen','Valore Generico – Stima IA'],foto:['gen','Valore Generico – Stima da Foto del Piatto'],non_trovato:['nf','Non Trovato – L\'IA Non Riconosce']};
 function srcTag(i){const f=i.fonte||(i.dalAlimenti?'alimenti':i.imposto?'utente':i.stima?'generico':'');const s=SRC[f];return s?` <span class="src ${s[0]}">(${s[1]})</span>`:''}
 /* v391: nelle risposte dell'IA le etichette «Aggiunto:», «Rimosso:», «Modificato:» (a inizio riga o frase) sono in grassetto; non altrove */
-function mdA(s){return md(String(s||'').replace(/\*\*(Aggiunto|Rimosso|Modificato):?\*\*:?/g,'$1:')).replace(/(^|<br>|[.;!?]\s)(Aggiunto|Rimosso|Modificato):/g,'$1<b>$2:</b>')}
+function mdA(s){return md(String(s||'').replace(/\*\*(Aggiunto|Rimosso|Modificato|Nome ricetta impostato):?\*\*:?/g,'$1:')).replace(/(^|<br>|[.;!?]\s)(Aggiunto|Rimosso|Modificato|Nome ricetta impostato):/g,'$1<b>$2:</b>')}
 function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\n/g,'<br>')}
 
 /* v302: il messaggio compare sempre un po' sopra la barra più alta in basso (riga dei pasti con il +, «Aggiungi Alimento/Ricetta», «Applica…», campo di scrittura delle ricette), senza sovrapporsi */
@@ -1628,7 +1628,7 @@ NOTE AUTOMATICHE: ogni volta che nel messaggio c'è una parte di procedimento/co
 "domanda": metti true per "parere", "mostra", "note", "nome_porzioni" e "altro"; false solo per "modifica" senza dubbio.
 DOMANDE DI CUCINA: anche le domande pratiche (tempi, temperature, lievitazione, sostituzioni, quanto olio usare, come conservare) sono "parere": rispondi in modo pratico e la lista resta identica. Citare un ingrediente in una domanda non lo aggiunge mai.
 MOSTRA TABELLE: se l'utente chiede di vedere qualcosa della ricetta, metti "domanda": true, lascia la lista identica e indica in "mostra" cosa vuole vedere: "totale" (lista degli ingredienti, kcal e macro dell'intera ricetta), "porzione" (kcal e macro di una porzione), "note" (le note). Solo quello che chiede: se chiede solo la porzione, solo "porzione"; se chiede tutto, tutti e tre. In quel caso il reply è brevissimo (es. "Ecco il totale della ricetta."), perché le tabelle le mostra l'app. Se non chiede di vedere niente, "mostra": [].
-Per gli aggiornamenti della lista degli ingredienti, in "reply" scrivi in italiano, breve, una riga per ogni azione fatta. Ogni riga INIZIA SEMPRE con una sola di queste tre etichette seguita da due punti: "Aggiunto:" (aggiunto, messo, inserito, segnato…), "Rimosso:" (rimosso, tolto, eliminato, cancellato…), "Modificato:" (modificato, cambiato, corretto, variato la quantità, sostituito…). Usa SOLO queste tre parole, mai sinonimi (mai "Ho aggiunto", "Ho messo", "Tolto", "Eliminato", "Cambiato"). Dopo i due punti scrivi cosa hai fatto, con quantità e kcal della singola voce (es. "Aggiunto: farina 0 500 g, 1700 kcal", "Rimosso: lievito", "Modificato: acqua da 300 g a 320 g"), ed eventuali ipotesi. Queste etichette si usano SOLO quando confermi un'azione già eseguita sulla lista: mai in domande, consigli, pareri, proposte o richieste di chiarimento. Se hai impostato anche le porzioni o il nome, dillo in una riga a parte, senza etichetta. Non scrivere i totali: li mostra l'app.`;
+Per gli aggiornamenti della lista degli ingredienti, in "reply" scrivi in italiano, breve, una riga per ogni azione fatta. Ogni riga INIZIA SEMPRE con una sola di queste tre etichette seguita da due punti: "Aggiunto:" (aggiunto, messo, inserito, segnato…), "Rimosso:" (rimosso, tolto, eliminato, cancellato…), "Modificato:" (modificato, cambiato, corretto, variato la quantità, sostituito…). Usa SOLO queste tre parole, mai sinonimi (mai "Ho aggiunto", "Ho messo", "Tolto", "Eliminato", "Cambiato"). Dopo i due punti scrivi cosa hai fatto, con quantità e kcal della singola voce (es. "Aggiunto: farina 0 500 g, 1700 kcal", "Rimosso: lievito", "Modificato: acqua da 300 g a 320 g"), ed eventuali ipotesi. Queste etichette si usano SOLO quando confermi un'azione già eseguita sulla lista: mai in domande, consigli, pareri, proposte o richieste di chiarimento. Se hai impostato il nome della ricetta, scrivi una riga che INIZIA con "Nome ricetta impostato:" seguito dal nome (sempre questa frase esatta, anche se è l'unica cosa fatta). Se hai impostato le porzioni, dillo in una riga a parte, senza etichetta. Non scrivere i totali: li mostra l'app.`;
 const SYS_REC=`Sei un cuoco e consulente nutrizionale che aiuta una persona che segue una dieta. Rispondi in italiano, in modo pratico e conciso: idee, ricette, varianti più leggere, sostituzioni.
 Quando proponi UNA ricetta concreta, compila "ricetta" con nome, porzioni e la lista degli ingredienti con quantità e valori nutrizionali (kcal, proteine, carboidrati, grassi, fibre, sale in g) (compresi zuccheri e grassi saturi) PER UNA PORZIONE. Altrimenti lascia "ricetta" a null.
 Nel testo di "reply" indica sempre per la ricetta proposta kcal e macro per porzione, comprese fibre e sale.`;
@@ -2160,6 +2160,7 @@ const recNoteBox=(d,edit,tix)=>{const L=recNoteLines(d);return L.length?`<div cl
 function recShowHTML(m,d,i){const sp=i!=null&&('speechSynthesis' in window);if(!m.show||!m.show.length||m.err)return'';let h='';
   /* v303: con 1 porzione la porzione coincide con la ricetta: al posto del riquadro «1 porzione» si mostra il totale */
   const one=(+d.porzioni||1)<=1,sw=one&&m.show.includes('porzione')&&!m.show.includes('totale')?[...m.show,'totale']:m.show;m={...m,show:sw};
+  if(m.show.includes('totale')&&!d.items.length&&(d.nome||'').trim())h+=`<div class="card mbox"><div class="lt">${recTitle(d)}</div><div class="empty" style="margin:8px 0 2px">Nessun ingrediente ancora.</div></div>`;
   if(m.show.includes('totale')&&d.items.length)h+=`<div class="card mbox">${mealBoxHTML(d.items,'ricetta',true,sp?i+':rt':null,null,null,{title:recTitle(d),sumLabel:'Totale kcal RICETTA',delAttr:'data-rdel'})}</div>`;
   if(m.show.includes('note')&&(d.note||'').trim())h+=recNoteBox(d,true,sp?i+':rn':null);
   if(m.show.includes('porzione')&&d.items.length&&!one)h+=`<div class="card mbox rpor1">${porzBox(d.items,d.porzioni,d)}${sp?'<div class="mtts">'+ttsHTML(i+':rp')+'</div>':''}</div>`;
@@ -2208,9 +2209,10 @@ function recWire(bodyOnly){
   if($('#rNoteBtn'))$('#rNoteBtn').onclick=()=>recNotes(true);$('#rNoteClose').onclick=()=>recNotes(false);$('#rNoteTa').oninput=e=>{RD.noteDraft=e.target.value};
   $('#rrSave').onclick=recSave;
   $('#rName').oninput=e=>{RD.nome=e.target.value;recCanSave();clearTimeout(RD.nt);RD.nt=setTimeout(()=>{if(RD)recRefresh()},300)};
-  $('#rMinus').onclick=()=>{RD.porzioni=Math.max(1,RD.porzioni-1);recRefresh()};
+  const pzChat=()=>{const d=RD;if(!d.items.length)return;const t='Porzioni impostate: '+d.porzioni,l=d.chat[d.chat.length-1];/* v398: cambiando le porzioni a mano compaiono subito totale e 1 porzione aggiornati (un solo messaggio, aggiornato a ogni tocco) */if(l&&l.pz){l.text=t}else d.chat.push({role:'a',text:t,show:['totale','porzione'],dom:true,pz:true})};
+  $('#rMinus').onclick=()=>{RD.porzioni=Math.max(1,RD.porzioni-1);pzChat();recRefresh(true)};
   $('#rName').addEventListener('input',recCanSave);
-  $('#rPlus').onclick=()=>{RD.porzioni=Math.min(99,RD.porzioni+1);recRefresh()};
+  $('#rPlus').onclick=()=>{RD.porzioni=Math.min(99,RD.porzioni+1);pzChat();recRefresh(true)};
   $('#rCancel').onclick=recExit;
   recCanSave()}
 function addRecipeStart(){recEditor(null)}
@@ -2272,16 +2274,17 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
     if(intento==='modifica'&&!out.dubbio&&!out.domanda)d.items=(Array.isArray(out.items)?out.items:[]).map(clean).map(linkFood);
     else{const pl=intento==='modifica'&&out.dubbio?out.items:out.proposta;if(Array.isArray(pl)&&pl.length){const pc=pl.map(clean).map(linkFood);if(JSON.stringify(pc)!==JSON.stringify(d.items))prop=pc}}
     if(typeof out.note_aggiunta==='string'&&out.note_aggiunta.trim()){d.note=((d.note||'').trim()?d.note.trim()+'\n':'')+out.note_aggiunta.trim()}
-    if(out.cancella_nome===true||NAME_DEL.test(text))d.nome='';else if(typeof out.nome==='string'&&out.nome.trim())d.nome=out.nome.trim();
+    const nomePrima=d.nome;if(out.cancella_nome===true||NAME_DEL.test(text))d.nome='';else if(typeof out.nome==='string'&&out.nome.trim())d.nome=out.nome.trim();const nomeSet=!!d.nome.trim()&&d.nome!==nomePrima;
     if(out.porzioni!=null&&+out.porzioni>=1)d.porzioni=Math.min(99,Math.round(+out.porzioni));
     {const sh=Array.isArray(out.mostra)?out.mostra.filter(x=>['totale','porzione','note'].includes(x)):[];let txt=out.reply||'Fatto.';
       /* v296: se la lista degli ingredienti è cambiata, nella risposta compare sempre la tabella del totale della ricetta */
       if(JSON.stringify(d.items)!==before&&d.items.length&&!sh.includes('totale'))sh.unshift('totale');
       /* v284: se chiede tabelle che non possono esserci, risponde l'app (non dipende dall'IA) */
-      const vuoti=[];if((sh.includes('totale')||sh.includes('porzione'))&&!d.items.length)vuoti.push('Nella ricetta non ci sono ancora ingredienti: dimmeli con le quantità.');if(sh.includes('note')&&!(d.note||'').trim())vuoti.push('Non ci sono ancora note: dimmi cotture, tempi o accortezze, oppure «Aggiungi alle note…».');
+      const vuoti=[];if((sh.includes('totale')||sh.includes('porzione'))&&!d.items.length&&!(nomeSet&&sh.length===1))vuoti.push('Nella ricetta non ci sono ancora ingredienti: dimmeli con le quantità.');if(sh.includes('note')&&!(d.note||'').trim())vuoti.push('Non ci sono ancora note: dimmi cotture, tempi o accortezze, oppure «Aggiungi alle note…».');
       if(vuoti.length&&!sh.some(x=>x==='totale'||x==='porzione'?d.items.length:(d.note||'').trim()))txt=vuoti.join('\n');else if(vuoti.length)txt+=(txt?'\n':'')+vuoti.join('\n');
       if(!sh.length&&!d.items.length&&/\b(lista|totale|elenco|ingredienti|calorie|kcal|macro|porzion)/i.test(text)&&/\?|dammi|mostra|fammi|dimmi|elenca|quant/i.test(text)&&out.domanda)txt='Nella ricetta non ci sono ancora ingredienti: dimmeli con le quantità.';
-      const msg={role:'a',text:txt,show:sh};if(prop)msg.prop=prop;if(out.domanda||intento==='parere')msg.dom=true;d.chat.push(msg)}
+      if(nomeSet){if(!/Nome ricetta impostato:/i.test(txt))txt='Nome ricetta impostato: '+d.nome.trim()+(txt?'\n'+txt:'');if(!sh.includes('totale'))sh.unshift('totale')}/* v398: nome impostato → etichetta in grassetto e tabella della ricetta (anche solo col nome) */
+      const msg={role:'a',text:txt,show:sh};if(prop)msg.prop=prop;if((out.domanda||intento==='parere')&&!nomeSet)msg.dom=true;d.chat.push(msg)}
   }catch(e){d.chat.push({role:'a',text:e.message,err:true})}
   d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);
   const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]')}
