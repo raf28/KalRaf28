@@ -1168,19 +1168,21 @@ html.lightmode #v-ricette details.food:not([open]){background:linear-gradient(11
 .chat .msg.a.rsumw>.mbox{margin:0!important;align-self:stretch;width:auto}
 /* v393: X con cerchietto per cancellare la ricerca (Alimenti, Ricette): stesso colore del testo della barra, solo quando c'è del testo */
 #foodQ::-webkit-search-cancel-button,#recQ::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
-.ahead .sw .xclr{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer}
+.ahead .sw .xclr{position:absolute;right:14px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer}
 html:not(.lightmode) .ahead .sw .xclr{border-color:#fff;color:#fff}
 .ahead .sw .xclr[hidden]{display:none}
 .ahead .sw .xclr svg{width:9px;height:9px}
 #foodQ,#recQ{padding-right:48px!important}
-html:not(.lightmode) .toast .tundo{background-color:#1f4d35}/* v395: Annulla nel verde dell'icona fotocamera (chiaro #436955, scuro #1f4d35) */
+/* v396: Annulla nel verde della testata (quello intorno alla «i» del Diario), #1f4d35 in chiaro e in scuro */
+/* v396: la X non si muove né si rimpicciolisce al tocco (sparisce e basta) */
+.xclr,.xclr.pressed,.xclr:active,.xchat,.xchat.pressed,.xchat:active{transform:none!important;transition:none!important}
 /* v394: X con cerchietto per cancellare il testo nelle chat (Diario, Ricette): visibile solo con del testo, 14 px dal bordo esterno (6 px dal bordo interno) */
-.mtw .xchat,.rtw .xchat{display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer;z-index:2}
+.mtw .xchat,.rtw .xchat{display:none;position:absolute;right:14px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer;z-index:2}
 html:not(.lightmode) .mtw .xchat,html:not(.lightmode) .rtw .xchat{border-color:#fff;color:#fff}
 .xchat svg{width:9px;height:9px}
 .mtw textarea:not(:placeholder-shown)~.xchat,.rtw textarea:not(:placeholder-shown)~.xchat{display:flex}
 #msg:not(:placeholder-shown),#rMsg:not(:placeholder-shown){padding-right:46px!important}
-.toast .tundo{margin-left:14px;border:0;border-radius:99px;background-color:#436955;background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));color:#fff;font:inherit;font-weight:700;padding:3px 12px;cursor:pointer}
+.toast .tundo{margin-left:14px;border:0;border-radius:99px;background-color:#1f4d35;background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));color:#fff;font:inherit;font-weight:700;padding:3px 12px;cursor:pointer}
 .toast.tu{display:flex;align-items:center;white-space:nowrap}
 </style>
 </head>
@@ -1303,7 +1305,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 395</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 396</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2330,7 +2332,7 @@ async function foodSheet(f,pre){
 }
 $('#foodQ').addEventListener('input',renderFoods);
 /* v393: X per cancellare la ricerca */
-[['#foodQ','#foodQx'],['#recQ','#recQx']].forEach(([i,x])=>{const inp=$(i),b=$(x);if(!inp||!b)return;const sync=()=>{b.hidden=!inp.value};inp.addEventListener('input',sync);
+[['#foodQ','#foodQx'],['#recQ','#recQx']].forEach(([i,x])=>{const inp=$(i),b=$(x);if(!inp||!b)return;const sync=()=>{b.hidden=!inp.value;/* v396: la X è centrata sull'altezza vera della barra (il contenitore è più alto del campo) */b.style.marginTop='0';b.style.top=(inp.offsetTop+(inp.offsetHeight-22)/2)+'px'};inp.addEventListener('input',sync);
   ['mousedown','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.preventDefault()));
   b.addEventListener('click',e=>{e.preventDefault();inp.value='';sync();inp.dispatchEvent(new Event('input'));inp.focus()});sync()});
 $('#recQ').addEventListener('input',renderRecipes);
@@ -2747,10 +2749,10 @@ try{history.replaceState({v:'diario'},'')}catch(e){}
 
 /* v237: effetto pressione uniforme. Aggiunge la classe "pressed" al tocco (anche dove il browser non mostra :active, per esempio nella riga dei pasti che scorre) e la toglie dopo almeno 120 ms */
 (function(){let cur=null,t0=0,last=null;const off=()=>{if(!cur)return;const b=cur;cur=null;const w=Math.max(0,160-(Date.now()-t0));setTimeout(()=>b.classList.remove('pressed'),w)};
- document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cur=b;t0=Date.now();b.classList.add('pressed')},{passive:true});
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.matches('.xclr,.xchat'))return;cur=b;t0=Date.now();b.classList.add('pressed')},{passive:true});
  /* v239: molti tasti (Annulla, Elimina, Salva, Modifica giornata…) chiudono la finestra o ridisegnano la pagina subito, e il rimbalzo non si vedeva.
     Se il tocco è stato molto breve, l'azione parte con un piccolo ritardo (fino a 110 ms) così il tasto fa in tempo a rimbalzare. */
- document.addEventListener('pointerdown',e=>{last=e.target.closest('button')},{passive:true,capture:true});
+ document.addEventListener('pointerdown',e=>{const bb=e.target.closest('button');last=bb&&!bb.matches('.xclr,.xchat')?bb:null},{passive:true,capture:true});/* v396: le X per cancellare non rimbalzano e non hanno ritardo */
  /* v257: ascoltato su window (fase di cattura) così parte PRIMA di tutti gli altri ascoltatori del documento: prima il tasto AUTO
     riceveva sia il tocco vero sia quello ritardato e si attivava e disattivava subito (sembrava non funzionare). */
  window.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.closest('nav')||b!==last)return;
