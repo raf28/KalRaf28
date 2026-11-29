@@ -1173,13 +1173,14 @@ html:not(.lightmode) .ahead .sw .xclr{border-color:#fff;color:#fff}
 .ahead .sw .xclr[hidden]{display:none}
 .ahead .sw .xclr svg{width:9px;height:9px}
 #foodQ,#recQ{padding-right:48px!important}
+html:not(.lightmode) .toast .tundo{background-color:#1f4d35}/* v395: Annulla nel verde dell'icona fotocamera (chiaro #436955, scuro #1f4d35) */
 /* v394: X con cerchietto per cancellare il testo nelle chat (Diario, Ricette): visibile solo con del testo, 14 px dal bordo esterno (6 px dal bordo interno) */
 .mtw .xchat,.rtw .xchat{display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer;z-index:2}
 html:not(.lightmode) .mtw .xchat,html:not(.lightmode) .rtw .xchat{border-color:#fff;color:#fff}
 .xchat svg{width:9px;height:9px}
 .mtw textarea:not(:placeholder-shown)~.xchat,.rtw textarea:not(:placeholder-shown)~.xchat{display:flex}
 #msg:not(:placeholder-shown),#rMsg:not(:placeholder-shown){padding-right:46px!important}
-.toast .tundo{margin-left:14px;border:0;border-radius:99px;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-weight:700;padding:3px 12px;cursor:pointer}
+.toast .tundo{margin-left:14px;border:0;border-radius:99px;background-color:#436955;background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));color:#fff;font:inherit;font-weight:700;padding:3px 12px;cursor:pointer}
 .toast.tu{display:flex;align-items:center;white-space:nowrap}
 </style>
 </head>
@@ -1302,7 +1303,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 394</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 395</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1459,7 +1460,7 @@ function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*
 function toastBottom(){return 202} /* v378: altezza fissa, quella del Diario, in tutte le sezioni */
 function toastErr(t){const d=document.createElement('div');d.className='toast terr';d.innerHTML='<span class="ast">*</span> '+esc(t);d.style.bottom=toastBottom()+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 function toastUndo(t,fn){const d=document.createElement('div');d.className='toast tu';d.style.bottom=toastBottom()+'px';d.innerHTML='<span></span><button type="button" class="tundo">Annulla</button>';d.firstChild.textContent=t;
-  d.querySelector('.tundo').addEventListener('click',()=>{d.remove();fn()});document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+  d.querySelector('.tundo').addEventListener('click',()=>{d.remove();fn()});document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 /* v394: X nelle chat: svuota il campo, ferma il microfono, «Testo cancellato» con Annulla */
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.xchat'))e.preventDefault()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.xchat');if(!b)return;e.preventDefault();e.stopPropagation();
