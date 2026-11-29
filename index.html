@@ -1332,7 +1332,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 409</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 410</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2304,11 +2304,16 @@ ta.value='';ta.style.height='';$('#rSend').disabled=true;$('#rNoteSt').textConte
 const NOTE_SHOW=/\b(mostra|mostrami|mostrare|fammi\s+vedere|fai\s+vedere|vedere|vedi|visualizza|visualizzami|dammi|dimmi|elenca|elencami|leggi|leggimi|ridammi|ripeti|riepiloga|riassumi|tabella|quali|cosa)\w*\b[^.?!]{0,40}\bnot[ae]\b|\bnot[ae]\b[^.?!]{0,25}\b(attuali|tutte|per favore)\b/i;
 const NOTE_OTHER=/\b(totale|ingredient\w*|porzion\w*|kcal|calorie|macro|tutto|tutte\s+le\s+tabelle|lista)\b/i;
 const NOTE_CMD=/^\s*(per favore\s+)?((aggiungi|aggiungere|scrivi|scrivere|metti|mettere|segna|segnare|annota|annotare|inserisci|togli|cancella|elimina|modifica|correggi|cambia)\b[^.?!]{0,40}?\b(alle|nelle|nella|dalle|dalla|in|le)\s+note\b|(nelle|alle|sulle)\s+note\b|(togli|cancella|elimina|rimuovi|modifica|correggi|cambia|sostituisci)\w*\b[^.?!]{0,30}\bnot[ae]\b|(sposta|spostare|scambia|scambiare|inverti|invertire|metti|mettere|porta|portare|piazza|piazzare|inserisci|inserire)\w*\b[^.?!]{0,60}\bnot[ae]\b|(metti|mettere|porta|portare|sposta|spostare)\w*\b[^.?!]{0,30}(\b(la|il|nota)\s+|\bl')(n\.?\s*|numero\s+)?(\d+|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|prima|seconda|terza|quarta|quinta|sesta|settima|ottava|ultima)\b[^.?!]{0,30}\b(al posto|prima della|dopo la|in posizione|in cima|in fondo))/i;
+/* v410: riconosce anche «la nota 2 toglila», «la nota 2 diventa…», «nella nota 2 scrivi…», «svuota le note»… (qualunque frase con «nota N» che non sia una domanda o una richiesta di vederla) */
+const NOTE_NUM='(?:\\d+|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|prima|primo|seconda|secondo|terza|terzo|quarta|quarto|quinta|quinto|sesta|sesto|settima|ottava|nona|decima|ultima|ultimo)';
+const NOTE_REF=new RegExp('\\bnot[ae]\\s+(?:n\\.?\\s*|numero\\s+)?'+NOTE_NUM+'\\b|\\b'+NOTE_NUM+'\\s+nota\\b|\\b(?:svuota|azzera|cancella|elimina|togli|rimuovi)\\w*\\b[^.?!]{0,25}\\b(?:tutte\\s+le\\s+)?note\\b','i');
+const isNoteCmd=t=>NOTE_CMD.test(t)||(NOTE_REF.test(t)&&!/\?/.test(t)&&!NOTE_SHOW.test(t)&&!/^\s*(cosa|qual\w*|quant\w*|perch\w*|come|dimmi|leggi)/i.test(t));
+function noteLabel(a,b){const A=a.slice().sort().join('\n'),B=b.slice().sort().join('\n');return b.length>a.length?'Aggiunta nota':b.length<a.length?'Eliminata nota':A===B?'Spostata nota':'Modificata nota'}
 async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text||!RD||RD.busy)return;autoPend=null;
   RD.chat.push({role:'u',text});ta.value='';ta.style.height='';RD.busy=true;recRefresh(true);const d=RD;
-  if(NOTE_CMD.test(text)||parseNoteMove(text,recNoteLines(d).length)){const mv=parseNoteMove(text,recNoteLines(d).length);if(mv){const r=applyNoteMove(d,mv);d.chat.push({role:'a',text:r,show:['note']});d.busy=false;if(RD!==d)return;recRefresh(true);const last=d.chat.length-1;autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
+  if(isNoteCmd(text)||parseNoteMove(text,recNoteLines(d).length)){const mv=parseNoteMove(text,recNoteLines(d).length);if(mv){const r=applyNoteMove(d,mv);d.chat.push({role:'a',text:r,show:['note']});d.busy=false;if(RD!==d)return;recRefresh(true);const last=d.chat.length-1;autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
     try{const o=await geminiRicetta(SYS_RNOTE,[{role:'user',parts:[{text:`Note attuali (numerate: l'utente può dire «nota 2», «la prima nota», «l'ultima»…):\n${recNoteLines(d).map((x,i)=>(i+1)+': '+x).join('\n')||'(nessuna)'}\n\nMessaggio dell'utente: ${text}`}]}],SCHEMA_RNOTE);
-      const nOld=recNoteLines(d).length;d.note=String(o.note||d.note||'');const nNew=recNoteLines(d).length;d.chat.push({role:'a',text:(o.reply||(nNew>nOld?'Aggiunta nota: ':nNew<nOld?'Eliminata nota: ':'Modificata nota: ')+'note aggiornate.'),show:['note']})}
+      const L0=recNoteLines(d),nOld=L0.length;d.note=String(o.note!=null?o.note:d.note||'');const L1=recNoteLines(d),lab=noteLabel(L0,L1);let rp=String(o.reply||'').trim();if(!/^(Aggiunta|Modificata|Eliminata|Spostata) nota[^:\n]{0,40}:/i.test(rp)){rp=rp.replace(/^[^:\n]{0,40}:\s*/,'');rp=lab+': '+(rp||'fatto')}if(!L1.length)rp+='\nNon ci sono più note.';d.chat.push({role:'a',text:rp,show:['note']})}
     catch(e){d.chat.push({role:'a',text:e.message,err:true})}
     d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
   const hist=histOf(d.chat.slice(0,-1));
