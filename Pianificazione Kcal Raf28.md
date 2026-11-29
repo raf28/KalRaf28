@@ -1,12 +1,12 @@
 # Pianificazione KalRaf28
 
-*Documento ricostruito il 25/11/2026 dal codice del repository e dalle decisioni prese durante lo sviluppo. Aggiornato alla versione 393 (29/11/2026).*
+*Documento ricostruito il 25/11/2026 dal codice del repository e dalle decisioni prese durante lo sviluppo. Aggiornato alla versione 394 (29/11/2026).*
 
 ---
 
 ## 🔁 PROMPT DI RIPRESA (da incollare in una nuova chat)
 
-> Sto sviluppando **Kcal** (nome del repository e del progetto: **KalRaf28**; titolo interno "Diario Calorie"), una web app personale per contare kcal e macronutrienti usando l'API di Gemini. È online su **https://raf28.github.io/KalRaf28** ed è pubblicata dal repository GitHub **raf28/KalRaf28**: è tutta in un unico file `index.html` (HTML + CSS + JavaScript, nessun framework e nessun server), più `manifest.webmanifest`, `sw.js` (service worker), `privacy.html`, la cartella `icone/` e questo documento (`Pianificazione Kcal Raf28.md`). La versione attuale è la **393**.
+> Sto sviluppando **Kcal** (nome del repository e del progetto: **KalRaf28**; titolo interno "Diario Calorie"), una web app personale per contare kcal e macronutrienti usando l'API di Gemini. È online su **https://raf28.github.io/KalRaf28** ed è pubblicata dal repository GitHub **raf28/KalRaf28**: è tutta in un unico file `index.html` (HTML + CSS + JavaScript, nessun framework e nessun server), più `manifest.webmanifest`, `sw.js` (service worker), `privacy.html`, la cartella `icone/` e questo documento (`Pianificazione Kcal Raf28.md`). La versione attuale è la **394**.
 >
 > Gestisco il progetto **dallo smartphone** (Google Pixel 8, Chrome Android). Claude ha l'accesso in scrittura al repository (app GitHub "Claude" installata su KalRaf28) e può pubblicare direttamente le modifiche; in alternativa le carico io con "Add files via upload". In quel caso voglio sempre **il file `index.html` completo**, pronto da caricare, mai pezzi di codice da incollare a mano. A ogni modifica il numero di versione va aumentato di uno in fondo alla pagina Impostazioni ("Versione App: NN") e il commit si chiama "vNN: descrizione breve".
 >
@@ -55,7 +55,7 @@ KalRaf28 è un diario alimentare personale. Al posto di contare le calorie nelle
 - **Mai spese extra per l'API** oltre all'abbonamento.
 - In futuro forse un'APK.
 
-## 3. Come funziona oggi (v393): sezioni
+## 3. Come funziona oggi (v394): sezioni
 
 La barra in basso ha 5 voci: **Diario · Alimenti · Ricette · Storico · Impostazioni** (Preimpostati tolto nella v53). La voce attiva è evidenziata con una pillola verde `#2f8f5c`.
 
@@ -502,7 +502,8 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
   - **v277:** ordine dei pasti più sicuro per quelli salvati tra la v273 e la v275 (con l'ora ma senza data): il loro giorno è quello di apertura della giornata, o il successivo se l'ora viene prima dell'apertura, invece della regola fissa delle 4:00. Provato con l'orologio simulato alle 18:00: colazione 08:00, spuntino 10:30, spuntino 16:00 nell'ordine giusto.
   - **v278: sezione Ricette con la grafica degli Alimenti.** Testata con titolo e conteggio ("N salvate"), ricerca "Cerca una ricetta", elenco alfabetico con le lettere, pillole, frecce e pillola "Aggiungi Ricetta" con il +, identici agli Alimenti in chiaro e in scuro (62 regole CSS duplicate per `#v-ricette`; `alimSticky()` / `alimStuck()` valgono per entrambe le sezioni). Il + apre la finestra "Aggiungi Ricetta" con Annulla e Salva disattivato. Tolte la barra Ricettario / Crea Ricetta e la vecchia chat. Nella finestra degli Alimenti il titolo ora è "Aggiungi Alimento" (e "Modifica Alimento").
   - **v375:** **Modalità scura: il bordino sottilissimo (1 px) è bianco `#fff` ovunque** (Impostazioni: campi numerici, chiave API e tendine; finestre «vuote»; bolle di risposta dell'IA nelle chat; Aggiungi/Modifica Alimento; nome della ricetta nascosto). **In chiaro resta verde `#2c6a49`.** Aggiorna lo standard «bordino sottilissimo»: chiaro verde #2c6a49, scuro bianco #fff, sempre 1 px.
-  - **v393:** **X per cancellare la ricerca** nelle barre «Cerca un alimento» e «Cerca una ricetta»: cerchietto di 22 px con bordo sottile (1,6 px) e X dentro, nello stesso colore del testo della barra (verde scuro `#1f4d35` in chiaro, bianco in scuro), a destra, visibile solo quando c'è del testo; il tocco svuota la ricerca e mantiene il fuoco. La X nativa di Chrome è nascosta. **Da fare (anteprima approvata solo per le barre):** la stessa X nelle chat (Diario e Ricette, poi eventualmente Aggiungi Alimento), con Annulla nel messaggio «Testo cancellato» e microfono fermato; in tutte le chat con dettatura il testo deve scorrere in fondo (già fatto nella v392 in `dictate()`).
+  - **v394:** **X per cancellare il testo nelle chat del Diario e di Aggiungi Ricetta**: stesso cerchietto delle barre di ricerca (22 px, bordo sottile, X dentro, verde scuro in chiaro e bianco in scuro) dentro il campo a destra, a 14 px dal bordo esterno (6 px dal bordo interno); compare solo con del testo (CSS `:placeholder-shown`, funziona anche quando il testo cambia da codice) e il testo lascia 46 px a destra per non finirci sotto. Il tocco svuota il campo, ferma il microfono e mostra il messaggio verde **«Testo cancellato» con tasto «Annulla»** che rimette il testo (5 s, `toastUndo()`). Non ancora nella chat di Aggiungi Alimento (da decidere). Il testo dettato scorre sempre in fondo in tutte le chat con dettatura (v392). Tolti dal repository due file di prova (`w_*.png`) finiti per errore nella v393.
+  - **v393:** **X per cancellare la ricerca** nelle barre «Cerca un alimento» e «Cerca una ricetta»: cerchietto di 22 px con bordo sottile (1,6 px) e X dentro, nello stesso colore del testo della barra (verde scuro `#1f4d35` in chiaro, bianco in scuro), a destra, visibile solo quando c'è del testo; il tocco svuota la ricerca e mantiene il fuoco. La X nativa di Chrome è nascosta. 
   - **v392:** **Dettatura: il campo scorre sempre in fondo.** Con il microfono il campo di scrittura (Diario e tutti i campi con dettatura: chat di Aggiungi Alimento e delle Ricette) restava in cima dopo le 3 righe e non si vedevano le ultime parole dette; ora, a ogni parola riconosciuta, il cursore va in fondo e il campo mostra le ultime righe, come quando si scrive (`dictate()`). Verificato con un riconoscimento vocale simulato (prima `scrollTop` 0, ora in fondo).
   - **v391:** **Etichette «Aggiunto:» / «Rimosso:» / «Modificato:» in grassetto** nelle conferme dell'IA (Diario e Ricette, chiaro e scuro), prompt aggiornati per usare solo queste tre parole; **AUTO legge di seguito nuvoletta e tabelle** della stessa risposta. Verificato con Playwright e lettura simulata (ordine corretto, Pausa ferma la catena).
   - **v390:** **Risposte dell'IA con tabelle:** testo nella nuvoletta standard con Ascolta/Pausa/AUTO dentro; tabelle sotto (Lista alimenti del Diario; Ricetta, Note e 1 Porzione nella chat delle ricette) con i propri Ascolta/Pausa/AUTO dentro la cornice, ognuno legge solo la sua tabella; spazio tra nuvoletta e tabelle e tra le tabelle uguale a quello tra i messaggi della chat. Chiaro e scuro, verificato con Playwright e con la lettura simulata.
@@ -618,7 +619,7 @@ Lo stato di Drive è a parte, in `localStorage` con chiave `kalraf28_drive`. I v
   - Altri ritocchi della giornata (v64–v79): icone del composer in cerchi verde scuro, voce attiva della barra in basso con pillola verde, pulsanti in modalità chiara nello stesso verde, testi di aiuto con le parti in grassetto, tolti i bordi rossi.
 
 
-**Stato:** online, **app finita e collaudata (29/11/2026, v393)**. Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
+**Stato:** online, **app finita e collaudata (29/11/2026, v394)**. Dal 25/11 al 28/11/2026 (v1–v309) sono stati fatti Diario, Alimenti, Ricette, Storico e Impostazioni, con la grafica definitiva in chiaro e in scuro (regole in 3.16), la finestra "Come funziona Kcal" completa (Ricette comprese), l'APK e il backup su Drive. Resta solo, se si vorrà, la rotazione dell'app (vedi "Cose da fare").
 
 ---
 

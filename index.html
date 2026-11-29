@@ -1173,6 +1173,14 @@ html:not(.lightmode) .ahead .sw .xclr{border-color:#fff;color:#fff}
 .ahead .sw .xclr[hidden]{display:none}
 .ahead .sw .xclr svg{width:9px;height:9px}
 #foodQ,#recQ{padding-right:48px!important}
+/* v394: X con cerchietto per cancellare il testo nelle chat (Diario, Ricette): visibile solo con del testo, 14 px dal bordo esterno (6 px dal bordo interno) */
+.mtw .xchat,.rtw .xchat{display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:1.6px solid #1f4d35;padding:0;background:transparent;align-items:center;justify-content:center;color:#1f4d35;cursor:pointer;z-index:2}
+html:not(.lightmode) .mtw .xchat,html:not(.lightmode) .rtw .xchat{border-color:#fff;color:#fff}
+.xchat svg{width:9px;height:9px}
+.mtw textarea:not(:placeholder-shown)~.xchat,.rtw textarea:not(:placeholder-shown)~.xchat{display:flex}
+#msg:not(:placeholder-shown),#rMsg:not(:placeholder-shown){padding-right:46px!important}
+.toast .tundo{margin-left:14px;border:0;border-radius:99px;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-weight:700;padding:3px 12px;cursor:pointer}
+.toast.tu{display:flex;align-items:center;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1294,7 +1302,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 393</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 394</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1309,7 +1317,7 @@ window.addEventListener('error',()=>hideSplash());</script>
     <div class="in">
       <button class="ib" id="bCam" aria-label="Scatta foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ib" id="bGal" aria-label="Allega dalla galleria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
-      <span class="mtw"><textarea id="msg" rows="1" placeholder="&nbsp;&nbsp;Cosa hai mangiato?"></textarea><i class="mcur"></i></span>
+      <span class="mtw"><textarea id="msg" rows="1" placeholder="&nbsp;&nbsp;Cosa hai mangiato?"></textarea><i class="mcur"></i><button type="button" class="xchat" aria-label="Cancella testo" tabindex="-1"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></span>
       <button class="ib mic" id="mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
       <button class="ib send" id="send" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
@@ -1450,6 +1458,15 @@ function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*
 /* v302: il messaggio compare sempre un po' sopra la barra più alta in basso (riga dei pasti con il +, «Aggiungi Alimento/Ricetta», «Applica…», campo di scrittura delle ricette), senza sovrapporsi */
 function toastBottom(){return 202} /* v378: altezza fissa, quella del Diario, in tutte le sezioni */
 function toastErr(t){const d=document.createElement('div');d.className='toast terr';d.innerHTML='<span class="ast">*</span> '+esc(t);d.style.bottom=toastBottom()+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function toastUndo(t,fn){const d=document.createElement('div');d.className='toast tu';d.style.bottom=toastBottom()+'px';d.innerHTML='<span></span><button type="button" class="tundo">Annulla</button>';d.firstChild.textContent=t;
+  d.querySelector('.tundo').addEventListener('click',()=>{d.remove();fn()});document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+/* v394: X nelle chat: svuota il campo, ferma il microfono, «Testo cancellato» con Annulla */
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.xchat'))e.preventDefault()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.xchat');if(!b)return;e.preventDefault();e.stopPropagation();
+  const ta=b.parentNode.querySelector('textarea');if(!ta||!ta.value)return;const old=ta.value;
+  try{stopDictation()}catch(err){}
+  ta.value='';ta.dispatchEvent(new Event('input'));
+  toastUndo('Testo cancellato',()=>{ta.value=old+(ta.value?' '+ta.value:'');ta.dispatchEvent(new Event('input'));ta.scrollTop=ta.scrollHeight})},true);
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;d.style.bottom=toastBottom()+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 let curDead=false;
 function hpush(st){try{history.pushState(st,'')}catch(e){}curDead=false}
@@ -2142,7 +2159,7 @@ function recEditor(r){RD=r?JSON.parse(JSON.stringify(r)):{id:null,nome:'',porzio
     <div class="rnpanel" id="rNotes" hidden><h4>Note</h4><textarea id="rNoteTa" placeholder="Tempi e modi di cottura, accortezze, conservazione… Puoi scrivere qui o dettare con il microfono qui sotto.">${esc(RD.note||'')}</textarea><p class="hm" id="rNoteSt"></p></div>
     <div class="rbody" id="rBody">${recBodyHTML()}</div>
     <div class="jmp rjmp"><button id="rUp" aria-label="Vai in cima" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="rDn" aria-label="Vai in fondo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
-    <div class="comp rcomp"><div class="in"><span class="rtw rtwm"><textarea id="rMsg" rows="1" placeholder="&nbsp;&nbsp;Ingredienti, quantità, porzioni…"></textarea><i class="rcur"></i></span><button class="ib mic" id="rMic" aria-label="Detta">${MIC_SVG}</button><button class="ib send" id="rSend" aria-label="Invia">${SEND_SVG}</button></div></div>
+    <div class="comp rcomp"><div class="in"><span class="rtw rtwm"><textarea id="rMsg" rows="1" placeholder="&nbsp;&nbsp;Ingredienti, quantità, porzioni…"></textarea><i class="rcur"></i><button type="button" class="xchat" aria-label="Cancella testo" tabindex="-1"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></span><button class="ib mic" id="rMic" aria-label="Detta">${MIC_SVG}</button><button class="ib send" id="rSend" aria-label="Invia">${SEND_SVG}</button></div></div>
     <div class="row between rbtns" id="rBtns"><button class="btn sm ghost std2" id="rCancel">Annulla</button><div class="rpor"><span>Porzioni</span><button class="rpm" id="rMinus" aria-label="Una porzione in meno">–</button><b id="rPor">${RD.porzioni}</b><button class="rpm" id="rPlus" aria-label="Una porzione in più">+</button></div><button class="btn std2" id="rrSave" disabled>Salva</button></div>
     <div class="row rbtns rclose" id="rCloseRow" hidden><button class="btn bdef new" id="rNoteClose">Chiudi note</button></div>`);
   $('#sheet').classList.add('recsheet');recWire();sheetGuard=recExit;requestAnimationFrame(recJmp);requestAnimationFrame(recCur)}
