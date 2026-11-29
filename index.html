@@ -1332,7 +1332,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 414</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 415</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2187,6 +2187,14 @@ const recEmptyBox=d=>`<div class="lt">${recTitle(d)}</div><div class="rmiss rmi"
 const recNoteLines=d=>String(d.note||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const recNoteBox=(d,edit,tix)=>{const L=recNoteLines(d);return L.length?`<div class="card mbox rnotebox"><div class="lt">Note<br>${recNm(d)}</div>${L.map((t,i)=>`<div class="it rnit${edit?'':' ro'}"><div class="n"><span class="nnum">${i+1}:</span>${esc(t)}</div>${edit?`<button class="x" data-rndel="${i}" aria-label="Elimina nota">×</button>`:''}</div>`).join('')}${tix!=null?'<div class="mtts">'+ttsHTML(tix)+'</div>':''}</div>`:''};
 /* v284: tabelle in chat su richiesta (sempre aggiornate): «totale», «porzione», «note», una o più */
+/* v415: nella chat delle ricette, quando viene pubblicata una tabella (totale / note / porzione), la stessa tabella pubblicata prima si cancella: resta solo l'ultima, in basso. Le tre tabelle fisse in alto non fanno parte della chat. Le altre tabelle non si toccano. */
+function recPrune(d,kinds,except){
+  for(let i=d.chat.length-1;i>=0;i--){const m=d.chat[i];if(m===except||m.role!=='a'||m.err||!m.show||!m.show.length)continue;
+    const keep=m.show.filter(k=>!kinds.includes(k));if(keep.length===m.show.length)continue;
+    if(!keep.length&&!m.text&&!m.prop)d.chat.splice(i,1);else d.chat[i]=Object.assign({},m,{show:keep})}}
+function recChatPush(d,msg){
+  if(msg.show&&msg.show.length){const k=msg.show.slice();if(k.includes('porzione')&&(+d.porzioni||1)<=1&&!k.includes('totale'))k.push('totale');recPrune(d,k)}
+  d.chat.push(msg)}
 function recShowHTML(m,d,i){const sp=i!=null&&('speechSynthesis' in window);if(!m.show||!m.show.length||m.err)return'';let h='';
   /* v303: con 1 porzione la porzione coincide con la ricetta: al posto del riquadro «1 porzione» si mostra il totale */
   const one=(+d.porzioni||1)<=1,sw=one&&m.show.includes('porzione')&&!m.show.includes('totale')?[...m.show,'totale']:m.show;m={...m,show:sw};
@@ -2226,7 +2234,7 @@ const NAME_DEL=/\b(elimina|cancella|togli|rimuovi|azzera|svuota)\w*\s+(il\s+)?no
 const recOk=()=>!!(RD&&RD.items.length&&RD.nome.trim()); /* v380: servono nome e almeno un ingrediente (porzioni 1 di default) */
 function recCanSave(){const b=$('#rrSave');if(b)b.disabled=!recOk()}
 function recWire(bodyOnly){
-  document.querySelectorAll('#rBody [data-rprop]').forEach(x=>x.onclick=e=>{e.stopPropagation();const m=RD.chat[+x.dataset.rprop];if(!m||!m.prop)return;RD.items=m.prop;m.propDone=true;if(RD.items.length){m.show=m.show||[];if(!m.show.includes('totale'))m.show.unshift('totale')}toast('Aggiunto alla ricetta');recRefresh()});
+  document.querySelectorAll('#rBody [data-rprop]').forEach(x=>x.onclick=e=>{e.stopPropagation();const m=RD.chat[+x.dataset.rprop];if(!m||!m.prop)return;RD.items=m.prop;m.propDone=true;if(RD.items.length){m.show=m.show||[];if(!m.show.includes('totale')){m.show.unshift('totale');recPrune(RD,['totale'],m)}}toast('Aggiunto alla ricetta');recRefresh()});
   document.querySelectorAll('#rBody [data-rdel]').forEach(x=>x.onclick=e=>{e.stopPropagation();const it=RD.items[+x.dataset.rdel];if(!it)return;
     miniConfirm('Eliminare questo ingrediente?',`${it.nome} ${it.quantita||''} — ${f0(it.kcal)} kcal\nverrà tolto dalla ricetta.`,()=>{const j=RD.items.indexOf(it);if(j>=0){RD.items.splice(j,1);RD.chat.push({role:'u',text:`(Ho eliminato a mano: ${it.nome})`})}recRefresh()})});
   document.querySelectorAll('#rBody [data-rndel]').forEach(x=>x.onclick=e=>{e.stopPropagation();const L=recNoteLines(RD),t=L[+x.dataset.rndel];if(t==null)return;
@@ -2239,7 +2247,7 @@ function recWire(bodyOnly){
   if($('#rNoteBtn'))$('#rNoteBtn').onclick=()=>recNotes(true);$('#rNoteClose').onclick=()=>recNotes(false);$('#rNoteTa').oninput=e=>{RD.noteDraft=e.target.value};
   $('#rrSave').onclick=recSave;
   $('#rName').oninput=e=>{RD.nome=e.target.value;recCanSave();clearTimeout(RD.nt);RD.nt=setTimeout(()=>{if(RD)recRefresh()},300)};
-  const pzChat=()=>{const d=RD;if(!d.items.length)return;const t='Porzioni impostate: '+d.porzioni,l=d.chat[d.chat.length-1];/* v398: cambiando le porzioni a mano compaiono subito totale e 1 porzione aggiornati (un solo messaggio, aggiornato a ogni tocco) */if(l&&l.pz){l.text=t}else d.chat.push({role:'a',text:t,show:['totale','porzione'],dom:true,pz:true})};
+  const pzChat=()=>{const d=RD;if(!d.items.length)return;const t='Porzioni impostate: '+d.porzioni,l=d.chat[d.chat.length-1];/* v398: cambiando le porzioni a mano compaiono subito totale e 1 porzione aggiornati (un solo messaggio, aggiornato a ogni tocco) */if(l&&l.pz){l.text=t}else recChatPush(d,{role:'a',text:t,show:['totale','porzione'],dom:true,pz:true})};
   $('#rMinus').onclick=()=>{RD.porzioni=Math.max(1,RD.porzioni-1);pzChat();recRefresh(true)};
   $('#rName').addEventListener('input',recCanSave);
   $('#rPlus').onclick=()=>{RD.porzioni=Math.min(99,RD.porzioni+1);pzChat();recRefresh(true)};
@@ -2325,9 +2333,9 @@ const isNoteCmd=t=>NOTE_CMD.test(t)||(NOTE_REF.test(t)&&!/\?/.test(t)&&!NOTE_SHO
 function noteLabel(a,b){const A=a.slice().sort().join('\n'),B=b.slice().sort().join('\n');return b.length>a.length?'Aggiunta nota':b.length<a.length?'Eliminata nota':A===B?'Spostata nota':'Modificata nota'}
 async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text||!RD||RD.busy)return;autoPend=null;
   RD.chat.push({role:'u',text});ta.value='';ta.style.height='';RD.busy=true;recRefresh(true);const d=RD;
-  if(isNoteCmd(text)||parseNoteMove(text,recNoteLines(d).length)){const mv=parseNoteMove(text,recNoteLines(d).length);if(mv){const r=applyNoteMove(d,mv);d.chat.push({role:'a',text:r,show:['note']});d.busy=false;if(RD!==d)return;recRefresh(true);const last=d.chat.length-1;autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
+  if(isNoteCmd(text)||parseNoteMove(text,recNoteLines(d).length)){const mv=parseNoteMove(text,recNoteLines(d).length);if(mv){const r=applyNoteMove(d,mv);recChatPush(d,{role:'a',text:r,show:['note']});d.busy=false;if(RD!==d)return;recRefresh(true);const last=d.chat.length-1;autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
     try{const o=await geminiRicetta(SYS_RNOTE,[{role:'user',parts:[{text:`Note attuali (numerate: l'utente può dire «nota 2», «la prima nota», «l'ultima»…):\n${recNoteLines(d).map((x,i)=>(i+1)+': '+x).join('\n')||'(nessuna)'}\n\nMessaggio dell'utente: ${text}`}]}],SCHEMA_RNOTE);
-      const L0=recNoteLines(d),nOld=L0.length;d.note=String(o.note!=null?o.note:d.note||'');const L1=recNoteLines(d),lab=noteLabel(L0,L1);let rp=String(o.reply||'').trim();if(!/^(Aggiunta|Modificata|Eliminata|Spostata) nota[^:\n]{0,40}:/i.test(rp)){rp=rp.replace(/^[^:\n]{0,40}:\s*/,'');rp=lab+': '+(rp||'fatto')}if(!L1.length)rp+='\nNon ci sono più note.';d.chat.push({role:'a',text:rp,show:['note']})}
+      const L0=recNoteLines(d),nOld=L0.length;d.note=String(o.note!=null?o.note:d.note||'');const L1=recNoteLines(d),lab=noteLabel(L0,L1);let rp=String(o.reply||'').trim();if(!/^(Aggiunta|Modificata|Eliminata|Spostata) nota[^:\n]{0,40}:/i.test(rp)){rp=rp.replace(/^[^:\n]{0,40}:\s*/,'');rp=lab+': '+(rp||'fatto')}if(!L1.length)rp+='\nNon ci sono più note.';recChatPush(d,{role:'a',text:rp,show:['note']})}
     catch(e){d.chat.push({role:'a',text:e.message,err:true})}
     d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]');return}
   const hist=histOf(d.chat.slice(0,-1));
@@ -2354,7 +2362,7 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
       if(nomeSet||nomeDel){if(!sh.includes('totale'))sh.unshift('totale')}
       if(typeof out.note_aggiunta==='string'&&out.note_aggiunta.trim()&&!sh.includes('note'))sh.push('note');/* v404: dopo un'azione sulle note compare subito la tabella delle note */
       if(typeof out.note_aggiunta==='string'&&out.note_aggiunta.trim()&&!/Aggiunta nota/i.test(txt))txt+=(txt?'\n':'')+'Aggiunta nota: '+out.note_aggiunta.trim().replace(/\n+/g,' ')/* v398: nome impostato → etichetta in grassetto e tabella della ricetta (anche solo col nome) */
-      const msg={role:'a',text:txt,show:sh};if(prop)msg.prop=prop;if((out.domanda||intento==='parere')&&!nomeSet&&!nomeDel)msg.dom=true;d.chat.push(msg)}
+      const msg={role:'a',text:txt,show:sh};if(prop)msg.prop=prop;if((out.domanda||intento==='parere')&&!nomeSet&&!nomeDel)msg.dom=true;recChatPush(d,msg)}
   }catch(e){d.chat.push({role:'a',text:e.message,err:true})}
   d.busy=false;if(RD!==d)return;{const dot=$('#rNoteBtn .rdot');if(dot)dot.hidden=!(d.note&&d.note.trim())}recRefresh(true);
   const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]')}
