@@ -118,8 +118,10 @@ html.lightmode .dayline #dayLabel,html.lightmode .dayline #dayLabel *{color:#1f4
 .it .q{font-size:15px;color:var(--mute)}
 .it .k{font-weight:600;white-space:nowrap;text-align:right}
 .it .m{grid-column:1/3;font-size:15px;color:var(--mute)}
-.it.it2{grid-template-columns:minmax(0,1fr) auto 36px;grid-template-areas:'n n n' 'qa k x' 'q q q' 'm m m';row-gap:2px}
+.it.it2{grid-template-columns:minmax(0,1fr) auto 36px;grid-template-areas:'n n n' 'qa k x' 'ul ul ul' 'q q q' 'm m m';row-gap:2px}
 .it.it2 .n{grid-area:n}.it.it2 .q{grid-area:q}.it.it2 .qa{grid-area:qa;justify-self:start;align-self:center;font-size:16px;font-weight:600;color:var(--ink)}.it.it2 .k{grid-area:k}.it.it2 .x{grid-area:x}.it.it2 .m{grid-area:m;margin-top:4px}
+.it.it2 .n{display:flex;font-size:16px;font-weight:600;color:var(--ink)}.it.it2 .n .nnum{display:inline-block;min-width:28px;margin-right:6px;flex:none}
+.it.it2 .qa,.it.it2 .ul0,.it.it2 .q,.it.it2 .m{margin-left:34px}.it.it2 .ul0{grid-area:ul}.it.it2 .ul0:empty{display:none}.it.it2 .ul{font-size:15px;color:var(--mute)} /* v426 */
 .it.it2 .qq{font-size:16px;font-weight:600;color:var(--ink);margin-right:.5em}
 .it.it2 .src{white-space:normal} /* v371: etichetta su una riga sua */
 .x{width:44px;height:44px;border-radius:12px;color:var(--mute);font-size:22px;line-height:1}
@@ -1362,7 +1364,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 425</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 426</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1770,6 +1772,7 @@ async function send(){autoPend=null;/* v260: dopo un invio AUTO legge la rispost
 }
 function resetComposer(){if(typeof stopDictation==='function')stopDictation();$('#msg').value='';autoH();ui.photo=null;renderPhoto()}
 function refAmount(r){const t=String(r||'');const m=t.match(/\(([\d.,]+)\s*(g|ml)\b/i)||t.match(/([\d.,]+)\s*(g|ml)\b/i);return m?num(m[1]):0}
+const UNIT_RE=/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(gallett|galet|fett|vasett|bustin|pezz|cucchiai|biscott|cracker|uov|merend|barrett|capsul|compress|bicchier|tazz|spicch|foglie|filett|fettin|panin)/i;
 function linkFood(i){
   if(!i.alimento_id||i.imposto)return i;
   const f=S.foods.find(x=>x.id===i.alimento_id);if(!f){delete i.alimento_id;return i}
@@ -1777,14 +1780,15 @@ function linkFood(i){
   if(i.grammi&&ref)k=i.grammi/ref;else if(i.fattore)k=i.fattore;
   if(!k)return i;
   /* v424: unità (galletta, fetta, vasetto…) mai scambiata per grammi: peso dell'unità non salvato = stima dell'IA (arancione), non valore sicuro */
-  let sp=i.stimaPeso===true;
-  if(!sp&&i.grammi){const m=String(i.quantita||'').match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s*)?(galett|fett|vasett|bustin|pezz|cucchiai|biscott|cracker|uov|merend|barrett|capsul|compress|bicchier|tazz|spicch|foglie|filett|fettin)/i);
-    if(m){const n=parseFloat(m[1].replace(',','.'));const w=m[2].toLowerCase().slice(0,5);
-      const nm=(f.note||'').match(new RegExp(m[2].slice(0,5)+'[^=\\n]{0,25}=\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:g|gr|grammi|ml)\\b','i'));const hasNote=!!nm;
+  let sp=i.stimaPeso===true,uq=null;
+  if(i.grammi){const m=String(i.quantita||'').match(UNIT_RE);
+    if(m&&!sp){uq=String(i.quantita).trim()}else if(m)uq=String(i.quantita).trim();
+    if(m&&!sp){const n=parseFloat(m[1].replace(',','.'));const w=m[2].toLowerCase().slice(0,5);
+      const nm=(f.note||'').match(new RegExp(m[2].slice(0,4)+'[^=\\n]{0,25}=\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:g|gr|grammi|ml)\\b','i'));const hasNote=!!nm;
       if(n>0&&nm){const w1=parseFloat(nm[1].replace(',','.'));if(w1>0&&Math.abs(i.grammi-n*w1)>.5){i=Object.assign({},i,{grammi:n*w1});k=i.grammi/ref}}
       if(n>0&&!hasNote&&(Math.abs(i.grammi-n*100)<1||Math.abs(i.grammi-n)<.5))sp=true}}
   const o0={stimaPeso:sp||undefined};
-  const o={nome:f.nome,quantita:withSpr(i.grammi?(f1(i.grammi)+(/ml/i.test(f.riferimento)?' ml':' g')):(i.quantita||f1(k)+' × '+f.riferimento),i.spruzzi),spruzzi:i.spruzzi||undefined,alimento_id:f.id,grammi:i.grammi,fattore:i.fattore,dalAlimenti:!sp,stimaPeso:o0.stimaPeso,fonte:sp?'generico':'alimenti'};
+  const o={nome:f.nome,quantita:withSpr(uq&&i.grammi?uq:i.grammi?(f1(i.grammi)+(/ml/i.test(f.riferimento)?' ml':' g')):(i.quantita||f1(k)+' × '+f.riferimento),i.spruzzi),spruzzi:i.spruzzi||undefined,alimento_id:f.id,grammi:i.grammi,fattore:i.fattore,dalAlimenti:!sp,stimaPeso:o0.stimaPeso,fonte:sp?'generico':'alimenti'};
   KEYS.forEach(key=>{const v=f[key];o[key]=(v===null||v===undefined)?(key==='kcal'?0:null):Math.round(v*k*100)/100});
   return o;
 }
@@ -1972,10 +1976,17 @@ function foodInfo(id,it){const f=S.foods.find(x=>x.id===id);if(!f)return;
   <div class="ph" id="fiPh"></div><div class="row" style="justify-content:flex-start"><button class="btn sm fiClose" id="noSheet">Chiudi</button></div>`);loadFoodPhotos(f.id,$('#fiPh'))}
 /* v139: tabella unica del pasto (Lista alimenti + totale + macro), usata in alto e nei riepiloghi della chat (sempre aggiornata) */
 function ttsHTML(ix){return `<div class="tts"><button class="tb${ttsState(ix)==='play'?' on':''}" data-say="${ix}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="#1f4d35"/><path d="M6 4.2v7.6l6-3.8z" fill="#fff"/></svg>Ascolta</button><button class="tb${ttsState(ix)==='pause'?' on':''}" data-pause="${ix}"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="#1f4d35"/><rect x="5" y="4" width="2" height="8" rx=".6" fill="#fff"/><rect x="9" y="4" width="2" height="8" rx=".6" fill="#fff"/></svg>Pausa</button><button class="tb tbauto${autoOn()?' on':''}" data-autoread aria-label="Lettura automatica" aria-pressed="${autoOn()?'true':'false'}"><span class="auw"><svg viewBox="0 0 26 24" width="22" height="17" aria-hidden="true"><path d="M4 21v-3.2C2.8 16.7 2 15.2 2 13.5 2 10 4.9 7.2 8.4 7.2c3.1 0 5.6 2.1 6.1 5l1.4 2.6-1.4.6v2c0 1-.8 1.7-1.7 1.7H11.2V21z" fill="currentColor"/><path d="M16.8 11.6c.8.8.8 2.2 0 3M18.8 9.8c1.8 1.8 1.8 4.8 0 6.6M20.9 8c2.8 2.8 2.8 7.4 0 10.2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>AUTO</span></span></button></div>`}
+/* v426: riga unità «1 galletta · 8 g = 30 kcal» sotto la quantità, solo per quantità in unità (non grammi) */
+function unitLine(i){const m=String(i.quantita||'').match(UNIT_RE);if(!m)return'';const n=parseFloat(m[1].replace(',','.')),g=nn(i.grammi),kc=nn(i.kcal);if(!(n>0)||!g||kc===null)return'';
+  let w=String(i.quantita).replace(/^\s*\d+(?:[.,]\d+)?\s*(?:x\s*)?/i,'').replace(/\s*\(.*$/,'').trim();
+  if(n>1){const p=w.split(/\s+/);const di=p.indexOf('di');const head=di<0?p:p.slice(0,di);const last=head[0].slice(-1);
+    const fem=last==='e',sg=(x,k)=>k===0?(fem&&/e$/.test(x)?x.slice(0,-1)+'a':/i$/.test(x)?x.slice(0,-1)+'o':x):(fem?(/e$/.test(x)?x.slice(0,-1)+'a':/i$/.test(x)?x.slice(0,-1)+'e':x):null);
+    w=head.map(sg).filter(x=>x!==null).concat(di<0?[]:p.slice(di)).join(' ')}
+  return`<div class="ul">1 ${esc(w)} · ${f1(g/n)} g = ${f0(kc/n)} kcal</div>`}
 function mealBoxHTML(items,name,edit,tix,ora,data,opt){opt=opt||{};if(!items||!items.length)return'<div class="empty">Nessun alimento in questo pasto.</div>';
   const t=sum(items),row=(l,k,sub)=>`<div class="sr${sub?' sub':''}"><span>${l}${t.miss[k]&&t.has[k]?'<span class="ast">*</span>':''}</span><b>${fv(t,k,'g')}</b></div>`;
   const miss=items.filter(i=>KEYS.slice(1).some(k=>nn(i[k])===null));
-  return`<div class="lt">${opt.title||'Lista alimenti<br>Totale kcal e macro'}</div>`+`<div class="mora"><span class="mnm">${esc(name.toUpperCase())}</span>${ora?`<span class="mor">Ora del pasto: <b>${esc(ora)}</b>${data?`<small>${dShort(data)}</small>`:''}</span>`:''}</div>`+items.map((i,ix)=>`<div class="it it2"><div class="n"><span class="nnum">${ix+1}:</span>${edit?foodLink(i):esc(i.nome)}</div><div class="qa">${esc(i.quantita)}</div><div class="q">${srcTag(i)}</div><div class="k">${f0(i.kcal)} kcal</div>${edit?`<button class="x" ${opt.delAttr||'data-del'}="${ix}" aria-label="Elimina ${esc(i.nome)}">×</button>`:'<span></span>'}<div class="m">${mline(i)}</div></div>`).join('')+
+  return`<div class="lt">${opt.title||'Lista alimenti<br>Totale kcal e macro'}</div>`+`<div class="mora"><span class="mnm">${esc(name.toUpperCase())}</span>${ora?`<span class="mor">Ora del pasto: <b>${esc(ora)}</b>${data?`<small>${dShort(data)}</small>`:''}</span>`:''}</div>`+items.map((i,ix)=>`<div class="it it2"><div class="n"><span class="nnum">${ix+1}:</span>${edit?foodLink(i):esc(i.nome)}</div><div class="qa">${esc(i.quantita)}</div><div class="ul0">${unitLine(i)}</div><div class="q">${srcTag(i)}</div><div class="k">${f0(i.kcal)} kcal</div>${edit?`<button class="x" ${opt.delAttr||'data-del'}="${ix}" aria-label="Elimina ${esc(i.nome)}">×</button>`:'<span></span>'}<div class="m">${mline(i)}</div></div>`).join('')+
     `<div class="sumt">${opt.sumLabel||'Totale kcal '+esc(name.toUpperCase())}: <b>${f0(t.kcal)} kcal</b></div><div class="sml">${row('Carboidrati','carboidrati')}${row('di cui zuccheri','zuccheri',1)}${row('Proteine','proteine')}${row('Grassi','grassi')}${row('di cui saturi','saturi',1)}${row('Fibre','fibre')}${row('Sale','sale')}</div>`+
     (miss.length?`<div class="missn">* Valori mancanti per: ${miss.map(i=>esc(i.nome)).join(', ')}. I totali segnati sono parziali.</div>`:'')+
     (tix!=null&&('speechSynthesis' in window)?'<div class="mtts">'+ttsHTML(tix)+'</div>':'')}
