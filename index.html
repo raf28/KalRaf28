@@ -1211,6 +1211,12 @@ html.lightmode .tts .tb:not(.tbauto) .ic path,html.lightmode .tts .tb:not(.tbaut
 html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro = verde della testata (sfondo di «Diario» e della «i»); l'ora è bianca/nera come le kcal */
 #v-storico .hora{color:var(--ink);font-weight:700}
 #v-storico .hora small{color:var(--mute);font-weight:500}
+/* v416: tondi del Diario tutti da 44 px come il tasto fotocamera: + dei pasti, Nuova Giornata Alimentare (verde #2f8f5c, + bianco) e «i» delle istruzioni */
+.mdock .addm{width:44px!important;height:44px!important;font-size:29px!important;padding:0 0 3px!important}
+.head #closeDay{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center}
+.head #closeDay[hidden]{display:none!important}
+.head #closeDay svg{width:26px;height:26px}
+.infob{width:44px!important;height:44px!important;border-width:4px!important;font-size:25px!important;padding:0 0 2px!important}
 </style>
 </head>
 <body>
@@ -1332,7 +1338,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 415</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 416</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1860,7 +1866,7 @@ function renderHead(){
   const D=viewDay()||S.day,H=ui.dv!==null;
   const t=sum(dayItems(D)),target=H?D.target:(S.parked&&S.day.target||S.settings.target),margin=H?D.margin:(S.parked&&S.day.margin!=null?S.day.margin:S.settings.margin),max=target+margin;
   $('#dPrev').disabled=!!S.parked||(ui.dv===null?!S.history.length:ui.dv>=S.history.length-1);$('#dNext').disabled=ui.dv===null||!!S.parked;
-  $('#closeDay').hidden=H||!!S.parked;document.querySelector('.head').classList.toggle('editing',!!S.parked&&!H);$('#closeDay').innerHTML=S.parked?'Fine<br>modifiche':'Nuova Giornata<br>Alimentare';
+  $('#closeDay').hidden=H||!!S.parked;document.querySelector('.head').classList.toggle('editing',!!S.parked&&!H);$('#closeDay').innerHTML=S.parked?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';$('#closeDay').setAttribute('aria-label',S.parked?'Fine modifiche':'Nuova Giornata Alimentare');
   const scale=Math.max(max*1.12,t.kcal*1.02);
   const st=t.kcal<=target?'ok':t.kcal<=max?'warn':'bad';
   $('#kNow').textContent=f0(t.kcal);$('#kTarget').textContent=f0(target);
