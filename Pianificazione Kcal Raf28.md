@@ -107,6 +107,7 @@ La barra in basso ha 5 voci: **Diario · Alimenti · Ricette · Storico · Impos
   - **Da una ricetta (v305):** il tasto «+A – 1 Porzione in Alimento» della ricetta aperta apre questa finestra in modalità Manuale con la scheda già compilata (nome della ricetta con le iniziali maiuscole come nel titolo della ricetta, dalla v306: "Panino Palloncino", "Torta di Farro"; "1 porzione", kcal e macro di una porzione, note vuote).
   - In entrambi i casi la scheda si controlla e poi si salva.
 - C'è la regola "**macro mancanti = 0**" (v39), con una nota sotto la scheda: "Macro non specificati: …" oppure "sono indicate solo le kcal".
+- **Voce di un alimento nelle tabelle (v371, v426–v427; Diario, chat e Ricette, funzione `mealBoxHTML()`):** nome (16 px semi-grassetto, come la quantità, preceduto dal numero «1:») → quantità e kcal con la X → per le quantità in **unità** la riga piccola «1 galletta 8g = 30 kcal» (`unitLine()`, solo per galletta, fetta, panino, vasetto… non per i grammi) → etichetta di fonte → macro. Quantità, riga unità, etichetta e macro partono **allineati sotto la prima lettera del nome** (rientro 34 px). Per le unità la voce mostra «2 gallette», non i grammi (`linkFood()` conserva la quantità originale). In scuro, nella riga «PRANZO / Ora del pasto» il verde è quello di «Valore Sicuro» `#5cc58a`.
 - Nel Diario, quando l'utente nomina un alimento salvato, Gemini lo collega con il suo `alimento_id` e i grammi (o il numero di pezzi). L'app poi **ricalcola i valori con precisione dalla scheda**.
 
 ### 3.5 Ricette
@@ -120,6 +121,7 @@ La barra in basso ha 5 voci: **Diario · Alimenti · Ricette · Storico · Impos
   - **Uscita protetta (anche in Aggiungi/Modifica Alimento):** Annulla e il gesto Indietro, se c'è qualcosa di inserito o modificato, chiedono **"Vuoi uscire senza salvare?"** con **Salva** (verde, a sinistra) ed **Esci senza salvare** (rosso, a destra) (v284). Se non c'è niente da perdere, chiudono subito. Funzioni `exitConfirm()`, `sheetGuard`, `armSheetBack()`.
   - Prompt `SYS_RICETTA` e schema `SCHEMA_RICETTA`: stesse regole dei pasti (niente valori inventati, fonti, non_trovato, alimenti salvati, domande di cucina che non toccano la lista).
   - La ricetta si salva con `items` (quantità totali), `porzioni`, `note` (testo, una nota per riga), `chat` (ultimi 60 messaggi) e anche `ingredienti` per porzione (per compatibilità). Le ricette vecchie (salvate per porzione) vengono convertite quando si aprono con Modifica.
+- **Voci degli ingredienti:** stesso formato delle voci del Diario (nome grande, quantità e riga unità allineate sotto il nome, vedi 3.4).
 - **Tabelle in chat (v284–v298):** se chiedi di vedere qualcosa, l'IA indica cosa (`mostra`: "totale", "porzione", "note") e l'app mette nella risposta **solo le tabelle richieste**, sempre aggiornate, staccate di 10 px come in alto. **Dalla v296, quando la lista degli ingredienti cambia** (comando in chat o tasto «Aggiungi alla ricetta») la risposta contiene **sempre** la tabella del totale. Le tabelle in chat hanno le X (ingredienti e note) come quelle in alto. Con 1 porzione, chiedendo la porzione compare il totale. Se chiedi tabelle che non possono esserci risponde l'app stessa ("Nella ricetta non ci sono ancora ingredienti: dimmeli con le quantità.", "Non ci sono ancora note: dimmi cotture, tempi o accortezze, oppure «Aggiungi alle note…»").
 - **Chat delle ricette "smart" (v285):**
   - L'IA classifica ogni messaggio (`intento`): **modifica** (comandi e dichiarazioni: aggiungi, metti, togli, sostituisci, ho messo, elenco di ingredienti) → la lista cambia subito; **parere** (domande, condizionale, ipotesi: "secondo te", "cosa ne pensi", "ci starebbe", "e se aggiungessi…", "mi consigli") → la lista **non cambia mai** (lo garantisce l'app, anche se l'IA sbaglia); **note**, **mostra**, **nome_porzioni**, **altro**.
@@ -183,6 +185,8 @@ La barra in basso ha 5 voci: **Diario · Alimenti · Ricette · Storico · Impos
   - `_config.yml` con `include: [".well-known"]`, perché altrimenti GitHub Pages ignora le cartelle che iniziano con il punto.
   Con la verifica attiva, l'app si apre senza la barra in alto (condividi / tre puntini). Nel menu dei tre puntini, quando c'era, non andava toccato "Installa e crea scorciatoia": avrebbe creato una seconda icona da browser.
 - **Accessi di Claude:** l'app GitHub "Claude" è installata sull'account `raf28` **solo** per il repository KalRaf28, quindi Claude può pubblicarci direttamente le modifiche. Il repository raf28.github.io è stato creato dal browser e Claude non ha l'accesso diretto (non serve).
+
+- **Stato dell'APK (30/11/2026):** l'APK installata è la **1.0.2 (version code 3)**; da allora **non ne è stata generata un'altra**: tutto ciò che è cambiato (fino alla v427) è arrivato dal sito. Una nuova APK serve solo per icona, nome, colore di avvio o rotazione (vedi 3.12); la prossima avrà **version code 4**.
 
 ### 3.12 Come si aggiorna l'app
 - **Modifiche normali** (funzioni, schermate, testi, colori interni, prompt di Gemini, Drive): si modifica il repository **KalRaf28** (di solito solo `index.html`, alzando la versione). GitHub Pages pubblica in 1-2 minuti; sul telefono basta chiudere e riaprire l'app (o trascinare giù per aggiornare). Con rete lenta (oltre 0,8 s) l'app si apre con la copia salvata e la versione nuova arriva all'apertura successiva. Il numero in fondo alle Impostazioni conferma la versione.
@@ -254,7 +258,33 @@ Valgono per tutte le sezioni e per quelle future (Ricette). Nel codice le regole
 - **Prove annullate:** il bordino bianco 1 px su campo Diario, chat Ricetta, pillola data, Cerca alimento/ricetta e legenda Storico è stato provato (v376) e **tolto dall'utente** (v377): non rifarlo se non lo richiede.
 - **Avvio (v380):** lo sfondo dietro la schermata di caricamento è verde (`html.boot`) per evitare la striscia bianca in alto; non riprodotta in desktop. **Riga bianca che scorre da sinistra a destra in cima, sotto la barra di Android, all'aggiornamento (28/11, v389):** non è dell'app ma la **barra di caricamento di Chrome**, che compare nelle app installate a ogni ricaricamento della pagina; non si può nascondere né colorare dal codice. Si potrebbe evitare con un aggiornamento "leggero" (ricaricare davvero solo se su GitHub c'è una versione nuova), ma l'utente ha deciso di **lasciarla così**: sparirebbe con un'eventuale APK autonoma (vedi Futuro).
 - **Se sul telefono si vede ancora un aspetto vecchio** dopo un aggiornamento: è la copia salvata dal service worker (apre quella se GitHub non risponde entro 0,8 s); riaprire/aggiornare una seconda volta.
-- **Come si fanno le anteprime (Playwright, Python):** pagina `file://` con stato iniziale `diario_kcal_v1` in `localStorage` (script di init, valido a ogni caricamento), viewport 412×860, chiaro e scuro (`color_scheme`); si aprono le sezioni con `document.querySelector('[data-v=ricette]').click()`; «Aggiungi …» con un `click` con coordinate su `#addFood .pl` / `#addRec`. Gli script di prova non sono nel repository: vanno riscritti.
+- **Come si fanno le anteprime (Playwright, Python):** pagina `file://` con stato iniziale `diario_kcal_v1` in `localStorage` (script di init, valido a ogni caricamento), viewport 412×860, chiaro e scuro (`color_scheme`); si aprono le sezioni con `document.querySelector('[data-v=ricette]').click()`; «Aggiungi …» con un `click` con coordinate su `#addFood .pl` / `#addRec`. Gli script di prova non sono nel repository: lo script base è nella sezione 3.18.
+
+### 3.18 🧪 Procedimento e script di prova (Playwright)
+Gli script non stanno nel repository (sarebbero pubblici sul sito): sono qui, da ricopiare in una cartella di lavoro **fuori** dal repository.
+1. **Copia di prova senza il blocco `{ … }`** (serve per chiamare le funzioni dalla console): in una copia di `index.html` sostituire `<script>\n{\nconst KEY='diario_kcal_v1';` con `<script>\nconst KEY='diario_kcal_v1';` e `hideSplash();\n}` con `hideSplash();`. Salvarla come `test.html`.
+2. **Script** (`prova.py`): stato iniziale iniettato in `localStorage` a ogni caricamento, viewport 412×860, chiaro e scuro; `ui.meal='pranzo';render()` apre un pasto; con `S.day.meals.pranzo.items=[…]` si provano le voci; `linkFood({…})` prova il collegamento agli alimenti salvati; lo screenshot si fa con `locator(...).screenshot()`.
+```python
+import json
+from playwright.sync_api import sync_playwright
+def stato(tema):
+    voce=lambda o:{"items":[{"nome":"Pasta","quantita":"80 g","kcal":280,"proteine":10,"carboidrati":56,"zuccheri":2,"grassi":1,"saturi":0.2,"fibre":3,"sale":0.01,"fonte":"generico"}],"chat":[],"ora":o,"data":"2026-11-29","oraFissa":False}
+    return {"settings":{"apiKey":"x","model":"m","bk1":"","bk2":"","target":2000,"margin":300,"keepDays":7,"theme":tema},
+            "day":{"id":"d","start":"2026-11-29T07:00:00","meals":{"colazione":voce("08:00"),"pranzo":voce("13:00"),"cena":voce("20:00")},"order":["colazione","pranzo","cena"]},
+            "history":[],"recipes":[],"recChat":[],"unlocked":True,
+            "foods":[{"id":"g1","nome":"Gallette di farro","riferimento":"100 g","kcal":379,"proteine":10,"carboidrati":75,"zuccheri":1,"grassi":2,"saturi":.5,"fibre":4,"sale":.1,"note":"1 galletta = 8 g","foto":{}}]}
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for tema in ["light","dark"]:
+        ctx=b.new_context(viewport={'width':412,'height':860},color_scheme=tema)
+        ctx.add_init_script("localStorage.setItem('diario_kcal_v1',%s)"%json.dumps(json.dumps(stato(tema))))
+        pg=ctx.new_page(); pg.goto("file:///percorso/test.html"); pg.wait_for_timeout(2500)
+        pg.evaluate("ui.meal='pranzo';render()"); pg.wait_for_timeout(500)
+        print(pg.evaluate("JSON.stringify(linkFood({nome:'x',alimento_id:'g1',grammi:200,quantita:'2 gallette'}))"))
+        pg.screenshot(path=f"prova_{tema}.png"); ctx.close()
+```
+3. **Altre sezioni:** `document.querySelector('[data-v=ricette]').click()` (o `alimenti`, `storico`, `impostazioni`); «Aggiungi …» con un click con coordinate su `#addFood .pl` / `#addRec`. Gemini non si prova dal vero: si simula sostituendo la funzione che lo chiama, oppure si provano `linkFood()`/`clean()` con dati finti.
+4. **Prima di pubblicare:** `git pull origin main`; modifica; prova in chiaro e scuro; alza «Versione App: NN»; commit «vNN: descrizione»; push; aggiorna questo documento (repository e Project «Kcal»: con `project_read` del documento e poi `project_write` del file completo).
 
 ## 4. Struttura dei dati (localStorage `diario_kcal_v1`)
 
