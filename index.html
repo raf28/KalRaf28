@@ -1254,6 +1254,19 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 .it.it2 .qk .qa,.it.it2 .qk .k{margin:0;font-size:inherit;font-weight:inherit;color:inherit}
 .it.it2 .qa,.it.it2 .ul0,.it.it2 .q,.it.it2 .m{margin-left:0!important}
 .it.it2 .x{grid-area:x}
+
+/* v429: Storico, tre puntini + finestrella del menu */
+#v-storico details.hday{position:relative}
+#v-storico details.hday:not([open]) .hmore{display:none}
+#v-storico details.hday[open] summary .kv{margin-right:46px}
+.hmore{position:absolute;top:2px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:light-dark(#1f4d35,#fff);box-shadow:none!important}
+.hmore:active,.hmore.pressed{background:light-dark(rgba(31,77,53,.12),rgba(255,255,255,.16))}
+.modal.hmenuw{align-items:flex-start;justify-content:flex-end}
+.hmenu{position:absolute;right:14px;min-width:236px;background:var(--card);border:2px solid light-dark(#2c6a49,#fff);border-radius:26px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.hmi{display:flex;align-items:center;gap:16px;width:100%;height:54px;padding:0 18px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:left;box-shadow:none!important}
+.hmi i{display:flex;width:24px;height:24px;color:light-dark(#1f4d35,#fff)}
+.hmi i svg{width:24px;height:24px}
+.hmi:active,.hmi.pressed{background:light-dark(rgba(31,77,53,.12),rgba(255,255,255,.14))}
 </style>
 </head>
 <body>
@@ -1374,7 +1387,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 428</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 429</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2027,15 +2040,54 @@ function renderHist(){fdKill();
   {const c=$('#histCnt');if(c)c.textContent=S.history.length===1?'1 giornata':S.history.length+' giornate'}
   $('#histList').innerHTML=S.history.length?S.history.map((h,ix)=>{const t=h.tot,max=h.target+h.margin,st=t.kcal<=h.target?'ok':t.kcal<=max?'warn':'bad';const d=new Date(h.start);
     return`<details class="card hday"><summary><span class="nm"><span class="dot" style="background:var(--${st})"></span>${(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>su ${f0(h.target)}</small></span></summary>
+    <button class="hmore" data-hmenu="${ix}" aria-label="Altre azioni">${DOTS_SVG}</button>
     <div class="hstat"><span class="hleft ${st==='ok'?'ok':st==='warn'?'warn':'bad'}">${st==='ok'?`Restano ${f0(h.target-t.kcal)} kcal`:st==='warn'?`Bonus di ${f0(t.kcal-h.target)} kcal`:`Oltre di ${f0(t.kcal-max)} kcal`}</span></div>
     <div style="margin-top:12px"><b class="ht">Riepilogo:</b> <b class="hm">${f0(t.kcal)} kcal</b></div>
     <div class="hm hmac" style="margin-top:8px">${mlines(t)}</div>
     <div class="hm" style="margin-top:12px">Aperta: ${fdt(h.start)}${h.end?`<br>Chiusa: ${fdt(h.end)}`:''}</div>
     ${(()=>{const F=h.full||{},ks=orderKeys(Object.keys(h.meals).map(k=>k==='spuntino'?'spuntino1':k));return sortByTime(ks,F,h.start)})().map(k=>{const l=mealName(k);const it=(h.meals[k]||(k==='spuntino1'?h.meals.spuntino:null)||[]);if(!it.length)return'';const mt=sum(it),ora=h.full&&h.full[k]&&h.full[k].ora,odata=h.full&&h.full[k]&&h.full[k].data;return`<div style="margin-top:24px"><b class="ht">${l}:</b> <b class="hm">${f0(mt.kcal)} kcal</b>${ora?`<span class="hora">ore ${esc(ora)}${odata?` <small>(${dShort(odata)})</small>`:''}</span>`:''}${it.map((i,x)=>`<div class="hm"${x===0?' style="margin-top:8px"':''}>• ${esc(i.nome)} ${esc(i.quantita)} — ${f0(i.kcal)} kcal</div>`).join('')}</div>`}).join('')}
-    <div class="row between" style="margin-top:46px"><button class="btn sm ghost std2" data-collapse>Annulla</button><span class="row" style="margin:0"><button class="btn sm ghost std2" data-edithist="${ix}">Modifica</button><button class="btn sm ghost std2" data-delhist="${ix}">Elimina</button></span></div></details>`}).join('')
+    <div style="height:22px"></div></details>`}).join('')
     :'<div class="empty">Qui trovi le giornate chiuse (conservate per il periodo scelto nelle Impostazioni). Usa «Nuova Giornata Alimentare» nel Diario quando hai finito di mangiare.</div>';
   document.querySelectorAll('#histList details.hday').forEach(d=>bindCloseDetails(d));
 }
+
+/* v429: Storico, giornata aperta: tre puntini in alto a destra → finestrella con Informazioni, Condividi, Copia, Modifica, Rimuovi */
+const DOTS_SVG='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+const HM_ICO={
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.4" r=".9" fill="currentColor"/></svg>',
+ get share(){return SHARE_SVG},
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.6"/><path d="M15.5 8.5V6a2.6 2.6 0 0 0-2.6-2.6H6A2.6 2.6 0 0 0 3.4 6v6.9A2.6 2.6 0 0 0 6 15.5h2.5"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>'};
+function histText(h){const t=h.tot,d=new Date(h.start);
+  const dn=(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
+  const L=[`🍽️ *${dn}*`,`*${f0(t.kcal)} kcal* su ${f0(h.target)}`,'',...mlines(t).split('<br>')];
+  const F=h.full||{},ks=orderKeys(Object.keys(h.meals).map(k=>k==='spuntino'?'spuntino1':k));
+  sortByTime(ks,F,h.start).forEach(k=>{const it=(h.meals[k]||(k==='spuntino1'?h.meals.spuntino:null)||[]);if(!it.length)return;
+    const ora=F[k]&&F[k].ora;L.push('',`*${mealName(k)}: ${f0(sum(it).kcal)} kcal*${ora?' (ore '+ora+')':''}`);
+    it.forEach(i=>L.push(`• ${i.nome}${i.quantita?' '+i.quantita:''} – ${f0(i.kcal)} kcal`))});
+  L.push('','— Condiviso da Kcal');return L.join('\n')}
+async function histShare(h){const text=histText(h);
+  const copy=async m=>{try{await navigator.clipboard.writeText(text);toast(m)}catch(e){toast('Impossibile copiare il testo')}};
+  if(navigator.share){try{await navigator.share({title:'Giornata alimentare',text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo della giornata copiato');return}}}
+  copy('Testo della giornata copiato: incollalo dove vuoi')}
+function histMenu(ix,btn){const h=S.history[ix];if(!h||document.querySelector('.modal.hmenuw'))return;
+  const o=document.createElement('div');o.className='modal cfm hmenuw';
+  o.innerHTML=`<div class="hmenu" role="menu">${[['info','Informazioni'],['share','Condividi'],['copy','Copia'],['edit','Modifica'],['del','Rimuovi']].map(([k,l])=>`<button class="hmi" role="menuitem" data-a="${k}"><i>${HM_ICO[k]}</i><span>${l}</span></button>`).join('')}</div>`;
+  document.body.appendChild(o);
+  const m=o.firstChild,r=btn.getBoundingClientRect();let top=r.bottom+2;const H=m.offsetHeight;if(top+H>innerHeight-16)top=Math.max(16,innerHeight-16-H);m.style.top=top+'px';
+  let cw=null;const close=()=>{if(cw){const w=cw;cw=null;try{w.destroy()}catch(e){}}o.remove()};
+  try{if(window.CloseWatcher){cw=new CloseWatcher();cw.onclose=()=>{cw=null;o.remove()}}}catch(e){}
+  o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;close();
+    if(a==='info')showInfo();
+    else if(a==='share')histShare(h);
+    else if(a==='copy'){navigator.clipboard.writeText(histText(h)).then(()=>toast('Testo della giornata copiato')).catch(()=>toast('Impossibile copiare il testo'))}
+    else if(a==='edit')histEdit(ix)
+    else if(a==='del')histDel(ix)}}
+function histEdit(i){if(!S.history[i])return;
+    if(S.parked){toast('Stai già modificando un\'altra giornata: premi «Salva» nel Diario');go('diario');return}
+    ui.view='diario';hpush({v:'diario'});ui.dv=i;ui.hmeal=null;ui.meal=null;ui.toTop=true;render();$('#main').scrollTop=0;}
+function histDel(i){sheet(`<h3>Eliminare questa giornata?</h3><p class="hm">Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelH">Elimina</button></div>`);$('#okDelH').onclick=()=>{S.history.splice(i,1);save();closeSheet();render()}}
 function renderSet(){
   const s=S.settings;
   $('#keep').value=String(s.keepDays);
@@ -2076,10 +2128,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.saverec!==undefined){const m=S.recChat[+b.dataset.saverec];if(m&&m.ricetta){S.recipes.unshift({id:'r'+Date.now(),src:m.ts,...m.ricetta});save();toast('Ricetta salvata');render()}return}
   if(b.dataset.delrec){S.recipes=S.recipes.filter(r=>r.id!==b.dataset.delrec);save();render();return}
   if(b.dataset.addrec){return addRecipe(b.dataset.addrec)}
-  if(b.dataset.edithist!==undefined){const i=+b.dataset.edithist;if(!S.history[i])return;
-    if(S.parked){toast('Stai già modificando un\'altra giornata: premi «Salva» nel Diario');go('diario');return}
-    ui.view='diario';hpush({v:'diario'});ui.dv=i;ui.hmeal=null;ui.meal=null;ui.toTop=true;render();$('#main').scrollTop=0;return}
-  if(b.dataset.delhist!==undefined){const i=+b.dataset.delhist;sheet(`<h3>Eliminare questa giornata?</h3><p class="hm">Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelH">Elimina</button></div>`);$('#okDelH').onclick=()=>{S.history.splice(i,1);save();closeSheet();render()};return}
+  if(b.dataset.hmenu!==undefined){histMenu(+b.dataset.hmenu,b);return}
   if(b.id==='mealDel'&&ui.meal){const k=ui.meal,sn=isSnack(k),nm=mealName(k),dopo=sn&&S.day.order.filter(isSnack).some(x=>snackN(x)>snackN(k));
     const art=sn?'lo ':k==='pranzo'?'il ':'la ';
     sheet(`<h3>Eliminare ${art}${sn?nm:nm.toLowerCase()}?</h3><p class="hm">${sn?'Lo spuntino':'Il pasto'}, i suoi alimenti e la sua chat verranno eliminati.${dopo?' Gli spuntini successivi vengono rinumerati.':''}<br>Potrai riaggiungerne uno nuovo con il tasto <b>+</b></p><div class="row between"><button class="btn ghost dg" id="noSheet">Annulla</button><button class="btn bad dg" id="okMealDel">Elimina</button></div>`);
