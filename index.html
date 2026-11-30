@@ -1244,6 +1244,8 @@ html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro
 /* v423: titolo fermo all'apertura */
 #v-alimenti details.food[open] summary,#v-ricette details.food[open] summary{grid-template-rows:minmax(42px,auto) auto!important;align-items:center!important}
 #v-alimenti details.food[open] summary .kv,#v-ricette details.food[open] summary .kv{margin:0 0 14px!important;align-self:start}
+/* v427: solo scuro, nome del pasto e ora nella tabella del Diario nel verde di «Valore Sicuro» */
+html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode) .mbox .mora b,html:not(.lightmode) #mealItems .mora b{color:#5cc58a}
 </style>
 </head>
 <body>
@@ -1364,7 +1366,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 426</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 427</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1982,7 +1984,7 @@ function unitLine(i){const m=String(i.quantita||'').match(UNIT_RE);if(!m)return'
   if(n>1){const p=w.split(/\s+/);const di=p.indexOf('di');const head=di<0?p:p.slice(0,di);const last=head[0].slice(-1);
     const fem=last==='e',sg=(x,k)=>k===0?(fem&&/e$/.test(x)?x.slice(0,-1)+'a':/i$/.test(x)?x.slice(0,-1)+'o':x):(fem?(/e$/.test(x)?x.slice(0,-1)+'a':/i$/.test(x)?x.slice(0,-1)+'e':x):null);
     w=head.map(sg).filter(x=>x!==null).concat(di<0?[]:p.slice(di)).join(' ')}
-  return`<div class="ul">1 ${esc(w)} · ${f1(g/n)} g = ${f0(kc/n)} kcal</div>`}
+  return`<div class="ul">1 ${esc(w)} ${f1(g/n)}g = ${f0(kc/n)} kcal</div>`}
 function mealBoxHTML(items,name,edit,tix,ora,data,opt){opt=opt||{};if(!items||!items.length)return'<div class="empty">Nessun alimento in questo pasto.</div>';
   const t=sum(items),row=(l,k,sub)=>`<div class="sr${sub?' sub':''}"><span>${l}${t.miss[k]&&t.has[k]?'<span class="ast">*</span>':''}</span><b>${fv(t,k,'g')}</b></div>`;
   const miss=items.filter(i=>KEYS.slice(1).some(k=>nn(i[k])===null));
