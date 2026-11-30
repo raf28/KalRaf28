@@ -1218,6 +1218,10 @@ html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro
 .head #closeDay[hidden]{display:none!important}
 .head #closeDay svg{width:24px;height:24px}
 .infob{width:40px!important;height:40px!important;border-width:3.5px!important;font-size:23px!important;padding:0 0 2px!important}
+/* v418: Diario: tolta la barra bianca della data e la «i» (resta in Impostazioni); data con le frecce al centro della riga del titolo, tra «Diario» e il tondo + di Nuova Giornata Alimentare */
+.head .dht .dnav{flex:none}
+.head .dht #dayLabel,.head .dht #dayLabel *{color:#fff!important}
+.head .dht #closeDay[hidden]{display:grid!important;visibility:hidden}
 </style>
 </head>
 <body>
@@ -1237,8 +1241,7 @@ window.addEventListener('error',()=>hideSplash());</script>
   <main id="main">
     <section id="v-diario">
       <div class="head"><div class="in">
-        <div class="aht dht"><h2>Diario</h2><button class="infob" data-info aria-label="Informazioni sull'app">i</button></div>
-        <div class="dayline"><span class="dnav"><button class="arw" id="dPrev" aria-label="Giornata precedente">‹</button><span id="dayLabel"></span><button class="arw" id="dNext" aria-label="Giornata successiva">›</button></span><button class="pill" id="closeDay">Nuova Giornata<br>Alimentare</button></div>
+        <div class="aht dht"><h2>Diario</h2><span class="dnav"><button class="arw" id="dPrev" aria-label="Giornata precedente">‹</button><span id="dayLabel"></span><button class="arw" id="dNext" aria-label="Giornata successiva">›</button></span><button class="pill" id="closeDay">Nuova Giornata<br>Alimentare</button></div>
         <div class="kc"><b id="kNow">0</b><span class="of">/ <span id="kTarget"></span> kcal<span class="bon" id="kBon"></span></span><span class="left" id="kLeft"></span></div>
         <div class="bar"><div class="zone" id="bZone"></div><div class="fill" id="bFill"></div><div class="mk" id="bMk"></div></div>
         <div class="legend"><span>0</span><span id="lgMax"></span></div>
@@ -1339,7 +1342,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 417</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 418</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
