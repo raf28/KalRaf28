@@ -1239,6 +1239,9 @@ html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro
 #v-alimenti details.food[open] summary,#v-ricette details.food[open] summary{grid-template-columns:minmax(0,1fr)!important;row-gap:0!important}
 #v-alimenti details.food[open] summary .kv,#v-ricette details.food[open] summary .kv{flex-direction:row!important;align-items:baseline!important;justify-content:flex-start!important;flex-wrap:wrap;gap:0 6px;text-align:left!important;max-width:none!important;margin:2px 0 14px}
 #v-storico details.hday summary .kv{margin-right:22px}
+/* v423: titolo fermo all'apertura */
+#v-alimenti details.food[open] summary,#v-ricette details.food[open] summary{grid-template-rows:minmax(42px,auto) auto!important;align-items:center!important}
+#v-alimenti details.food[open] summary .kv,#v-ricette details.food[open] summary .kv{margin:0 0 14px!important;align-self:start}
 </style>
 </head>
 <body>
@@ -1359,7 +1362,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 422</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 423</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
