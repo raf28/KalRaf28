@@ -1228,6 +1228,11 @@ html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro
 /* v420 */
 .head .dht .arw{background:none!important;box-shadow:none!important;border:0!important;color:#fff!important;width:32px!important;height:40px!important;padding:0!important;display:grid;place-items:center;font-size:0!important}
 .head .dht .arw:active{transform:none!important;opacity:.7}
+/* v421 */
+.empty .eplus{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;vertical-align:-6px;margin:0 2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.28)}
+.empty .eplus.w{background:#fff}
+.empty .eplus.g{background:#2f8f5c}
+.empty .eplus svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -1348,7 +1353,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 420</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 421</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1928,7 +1933,7 @@ function renderMeal(){
   $('#mealTabs').hidden=!order.length;$('#mealTabs').innerHTML=tabs();
   requestAnimationFrame(()=>{const s=$('#mealTabs'),on=s.querySelector('.on');if(!on)return;const l=on.offsetLeft,r=l+on.offsetWidth;if(l<s.scrollLeft||r>s.scrollLeft+s.clientWidth)s.scrollLeft=Math.max(0,l-(s.clientWidth-on.offsetWidth)/2);updSeg()});
   if(!ui.meal){$('#mealBar').hidden=true;
-    $('#mealItems').innerHTML=`<div class="empty"><b>Tocca il +</b> in basso a sinistra per <b>Aggiungere un Pasto</b> (Colazione, Pranzo, Cena o Spuntino), poi scrivi, detta o fotografa cosa hai mangiato.<br><br>Per <b>Vedere o Modificare</b> un pasto, scorri la barra in basso e <b>Tocca il Pulsante dedicato</b>.<br><br>A fine giornata <b>Tocca Nuova Giornata Alimentare</b> in alto a destra: la giornata attuale viene <b>Salvata nello Storico</b> e se ne apre una nuova.</div>`;
+    $('#mealItems').innerHTML=`<div class="empty"><b>Tocca il</b> <span class="eplus w" role="img" aria-label="più"><svg viewBox="0 0 24 24" fill="none" stroke="#1f4d35" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span> in basso a sinistra<br>per <b>Aggiungere un Pasto</b> (Colazione, Pranzo, Cena o Spuntino), poi scrivi, detta o fotografa cosa hai mangiato.<br><br>Per <b>Vedere o Modificare</b> un pasto, scorri la barra in basso e <b>Tocca il Pulsante dedicato</b>.<br><br>A fine giornata <b>Tocca</b> <span class="eplus g" role="img" aria-label="più"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span> in alto a destra per creare una <b>Nuova Giornata Alimentare</b>:<br>la giornata attuale viene <b>Salvata nello Storico</b> e se ne apre una nuova.</div>`;
     $('#mealChat').innerHTML='';return}
   const m0=ensureMeal(ui.meal),isStarted=m0.items.length||m0.chat.length;
   const bar=$('#mealBar');bar.hidden=false;
