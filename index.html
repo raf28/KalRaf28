@@ -1225,6 +1225,9 @@ html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro
 /* v419 */
 .mbar #mealDel{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center}
 .mbar #mealDel svg{width:24px;height:24px}
+/* v420 */
+.head .dht .arw{background:none!important;box-shadow:none!important;border:0!important;color:#fff!important;width:32px!important;height:40px!important;padding:0!important;display:grid;place-items:center;font-size:0!important}
+.head .dht .arw:active{transform:none!important;opacity:.7}
 </style>
 </head>
 <body>
@@ -1244,7 +1247,7 @@ window.addEventListener('error',()=>hideSplash());</script>
   <main id="main">
     <section id="v-diario">
       <div class="head"><div class="in">
-        <div class="aht dht"><h2>Diario</h2><span class="dnav"><button class="arw" id="dPrev" aria-label="Giornata precedente">‹</button><span id="dayLabel"></span><button class="arw" id="dNext" aria-label="Giornata successiva">›</button></span><button class="pill" id="closeDay">Nuova Giornata<br>Alimentare</button></div>
+        <div class="aht dht"><h2>Diario</h2><span class="dnav"><button class="arw" id="dPrev" aria-label="Giornata precedente"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5L7.5 12L15 19.5"/></svg></button><span id="dayLabel"></span><button class="arw" id="dNext" aria-label="Giornata successiva"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5L16.5 12L9 19.5"/></svg></button></span><button class="pill" id="closeDay">Nuova Giornata<br>Alimentare</button></div>
         <div class="kc"><b id="kNow">0</b><span class="of">/ <span id="kTarget"></span> kcal<span class="bon" id="kBon"></span></span><span class="left" id="kLeft"></span></div>
         <div class="bar"><div class="zone" id="bZone"></div><div class="fill" id="bFill"></div><div class="mk" id="bMk"></div></div>
         <div class="legend"><span>0</span><span id="lgMax"></span></div>
@@ -1345,7 +1348,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 419</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 420</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
