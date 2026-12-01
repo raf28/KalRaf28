@@ -1223,6 +1223,7 @@ html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro
 .head #closeDay[hidden]{display:none!important}
 .head #closeDay svg{width:24px;height:24px}
 .infob{width:40px!important;height:40px!important;border-width:3.5px!important;font-size:23px!important;padding:0 0 2px!important}
+.infob{font-family:'Outfit',system-ui,sans-serif!important;font-style:normal!important;font-weight:700!important;font-size:25px!important;padding:0 0 1px!important} /* v449: punto di domanda (Guida) */
 /* v418: Diario: tolta la barra bianca della data e la «i» (resta in Impostazioni); data con le frecce al centro della riga del titolo, tra «Diario» e il tondo + di Nuova Giornata Alimentare */
 .head .dht .dnav{flex:none}
 .head .dht #dayLabel,.head .dht #dayLabel *{color:#fff!important}
@@ -1363,7 +1364,7 @@ window.addEventListener('error',()=>hideSplash());</script>
     </section>
 
     <section id="v-impost" class="vh" hidden>
-      <div class="ahead hhead ihead"><div class="in"><div class="aht"><h2>Impostazioni</h2><button class="infob" data-info aria-label="Informazioni sull'app">i</button></div></div></div>
+      <div class="ahead hhead ihead"><div class="in"><div class="aht"><h2>Impostazioni</h2><button class="infob" data-info aria-label="Guida">?</button></div></div></div>
       <div class="wrap">
         <h2>Impostazioni</h2>
         <div class="card">
@@ -1420,7 +1421,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 448</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 449</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1610,8 +1611,8 @@ let lbCW=null;
 function closeLb(silent){if(lbCW){const w=lbCW;lbCW=null;try{w.destroy()}catch(e){}}if(!lbEl)return;lbEl.remove();lbEl=null;if(!silent&&history.state&&history.state.lb){lbSkip=true;history.back()}}
 
 /* v198: pagina informazioni (bozza delle spiegazioni, da rivedere con l'utente) */
-function showInfo(){sheet(`<div class="info"><h3>Come funziona Kcal</h3>
-<p class="hm">Un diario per contare kcal e Macro di quello che mangi, con l'aiuto dell'Intelligenza Artificiale.<br>(al momento Gemini)</p>
+function showInfo(){sheet(`<div class="info"><h3>Guida</h3>
+<h4>Come funziona Kcal</h4><p class="hm">Un diario per contare kcal e Macro di quello che mangi, con l'aiuto dell'Intelligenza Artificiale.<br>(al momento Gemini)</p>
 <h4>Gesti utili e funzioni</h4><p class="hm">– <b>Trascina verso il basso</b> <b>per Aggiornare l'App</b>:<br>funziona in tutte le sezioni, ma nel Diario solo quando sei in cima alla pagina.<br>In alternativa usa il gesto qui sotto<br>
 – <b>Tieni Premuto per 1 Secondo</b> uno dei tasti della barra in basso <b>per Aggiornare l'App</b>:<br>Diario, Alimenti, Ricette, Storico o Impostazioni<br>
 – <b>Swipe a destra o a sinistra</b> <b>per cambiare sezione</b></p>
@@ -2090,7 +2091,7 @@ function renderHist(){fdKill();
 /* v429: Storico, giornata aperta: tre puntini in alto a destra → finestrella con Informazioni, Condividi, Copia, Modifica, Rimuovi */
 const DOTS_SVG='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
 const HM_ICO={
- info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.4" r=".9" fill="currentColor"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4.2"/><circle cx="12" cy="17.2" r=".9" fill="currentColor"/></svg>',
  get share(){return SHARE_SVG},
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.6"/><path d="M15.5 8.5V6a2.6 2.6 0 0 0-2.6-2.6H6A2.6 2.6 0 0 0 3.4 6v6.9A2.6 2.6 0 0 0 6 15.5h2.5"/></svg>',
  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -2113,7 +2114,7 @@ async function histShare(h){const text=histText(h);
   if(navigator.share){try{await navigator.share({title:'Giornata alimentare',text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo della giornata copiato');return}}}
   copy('Testo della giornata copiato: incollalo dove vuoi')}
 function itemMenu(btn,A,items,near){if(document.querySelector('.modal.hmenuw'))return;
-  const IT=items||[['info','Informazioni'],['share','Condividi'],['copy','Copia'],['edit','Modifica'],['del','Rimuovi']];
+  const IT=items||[['info','Guida'],['share','Condividi'],['copy','Copia'],['edit','Modifica'],['del','Rimuovi']];
   const o=document.createElement('div');o.className='modal cfm hmenuw';
   o.innerHTML=`<div class="hmenu" role="menu">${IT.map(([k,l,dz])=>`<button class="hmi${dz?' dis':''}" role="menuitem" data-a="${k}"${dz?' aria-disabled="true"':''}><i>${HM_ICO[k]}</i><span>${l}</span></button>`).join('')}</div>`;
   document.body.appendChild(o);
@@ -2155,7 +2156,7 @@ function recMenu(id,btn){const r=S.recipes.find(x=>x.id===id);if(!r)return;
   /* v442: «Porzione in Alimenti» (prima il tondo +A): salva una porzione negli Alimenti; grigia se esiste già un alimento con lo stesso nome */
   const dis=recIsFood(r);
   itemMenu(btn,{share:()=>shareRecipe(r),text:()=>recShareText(r),copied:'Testo della ricetta copiato',food:()=>rec2food(r),disMsg:'Negli Alimenti esiste già un alimento con questo nome',edit:()=>recEditor(r),del:()=>recDel(id)},
-    [['info','Informazioni'],['share','Condividi'],['copy','Copia'],['food','Porzione in Alimenti',dis],['edit','Modifica'],['del','Rimuovi']])}
+    [['info','Guida'],['share','Condividi'],['copy','Copia'],['food','Porzione in Alimenti',dis],['edit','Modifica'],['del','Rimuovi']])}
 function foodMenu(id,btn){const f=S.foods.find(x=>x.id===id);if(!f)return;
   itemMenu(btn,{share:()=>foodShare(f),text:()=>foodText(f),copied:'Testo dell\'alimento copiato',edit:()=>foodForm(f,false),del:()=>foodDel(id)})}
 function histEdit(i){if(!S.history[i])return;
