@@ -1277,8 +1277,10 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-alimenti details.food:not([open]) .hmore{display:none}
 #v-alimenti details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #v-alimenti details.food summary .nm{padding-right:40px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
+/* v442: voce disattivata nel menu */
+.hmenu .hmi.dis{opacity:.42}
 /* v441: blocco «1 porzione» della ricetta aperta: spazio sopra raddoppiato (10→20 px) e tre puntini a fianco */
-#v-ricette details.food[open] .rview.rpor1{margin-top:20px;position:relative}
+#v-ricette details.food[open] .rview.rpor1{margin-top:20px}
 /* v440: Ricette, tre puntini come negli Alimenti */
 #v-ricette details.food{position:relative}
 #v-ricette details.food:not([open]) .hmore{display:none}
@@ -1418,7 +1420,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 441</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 442</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2096,6 +2098,7 @@ const HM_ICO={
  gal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>',
  copyimg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.6"/><path d="M15.5 8.5V6a2.6 2.6 0 0 0-2.6-2.6H6A2.6 2.6 0 0 0 3.4 6v6.9A2.6 2.6 0 0 0 6 15.5h2.5"/><circle cx="13" cy="12.6" r="1.1" fill="currentColor" stroke="none"/><path d="M10.5 20l3.6-3.6 2.4 2.4 1.4-1.4 2.6 2.6"/></svg>',
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v11.2"/><path d="M7.4 10.6L12 15.2l4.6-4.6"/><path d="M4.6 19.6h14.8"/></svg>',
+ food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(-.6 4.4) scale(.78)"><path d="M12 7c-4-3-8 0-8 5s3 9 6 9c1 0 1.5-.5 2-.5s1 .5 2 .5c3 0 6-4 6-9s-4-8-8-5z"/><path d="M12 7c0-2 1-4 3-4"/></g><path d="M18.8 2.2v6.4M15.6 5.4H22" stroke-width="2.4"/></svg>',
  del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>'};
 function histText(h){const t=h.tot,d=new Date(h.start);
   const dn=(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
@@ -2112,13 +2115,13 @@ async function histShare(h){const text=histText(h);
 function itemMenu(btn,A,items,near){if(document.querySelector('.modal.hmenuw'))return;
   const IT=items||[['info','Informazioni'],['share','Condividi'],['copy','Copia'],['edit','Modifica'],['del','Rimuovi']];
   const o=document.createElement('div');o.className='modal cfm hmenuw';
-  o.innerHTML=`<div class="hmenu" role="menu">${IT.map(([k,l])=>`<button class="hmi" role="menuitem" data-a="${k}"><i>${HM_ICO[k]}</i><span>${l}</span></button>`).join('')}</div>`;
+  o.innerHTML=`<div class="hmenu" role="menu">${IT.map(([k,l,dz])=>`<button class="hmi${dz?' dis':''}" role="menuitem" data-a="${k}"${dz?' aria-disabled="true"':''}><i>${HM_ICO[k]}</i><span>${l}</span></button>`).join('')}</div>`;
   document.body.appendChild(o);
   const m=o.firstChild,r=btn.getBoundingClientRect();let top=r.bottom+2;const H=m.offsetHeight;if(top+H>innerHeight-16)top=Math.max(16,innerHeight-16-H);m.style.top=top+'px';
   if(near){/* v434: sotto il bottone toccato, dentro lo schermo (foto in tre colonne) */const W=m.offsetWidth;m.style.right='auto';m.style.left=Math.min(Math.max(14,r.right-W),innerWidth-14-W)+'px'}
   let cw=null;const close=()=>{if(cw){const w=cw;cw=null;try{w.destroy()}catch(e){}}o.remove()};
   try{if(window.CloseWatcher){cw=new CloseWatcher();cw.onclose=()=>{cw=null;o.remove()}}}catch(e){}
-  o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;close();
+  o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('[data-a]');if(!b)return;if(b.classList.contains('dis')){toast(A.disMsg||'Non disponibile');return}const a=b.dataset.a;close();
     if(a==='info')showInfo();
     else if(a==='share')A.share();
     else if(a==='copy'){navigator.clipboard.writeText(A.text()).then(()=>toast(A.copied)).catch(()=>toast('Impossibile copiare il testo'))}
@@ -2149,7 +2152,10 @@ function foodDel(id){const f=S.foods.find(x=>x.id===id);sheet(`<h3>Eliminare «$
 function recDel(id){const r=S.recipes.find(x=>x.id===id);sheet(`<h3>Eliminare «${esc(r?r.nome:'')}»?</h3><p class="hm">La ricetta verrà eliminata. Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelR">Elimina</button></div>`);$('#okDelR').onclick=()=>{S.recipes=S.recipes.filter(x=>x.id!==id);save();closeSheet();render();toast('Ricetta eliminata')}}
 /* v440: Ricette, stesso menu a tre puntini di Alimenti e Storico */
 function recMenu(id,btn){const r=S.recipes.find(x=>x.id===id);if(!r)return;
-  itemMenu(btn,{share:()=>shareRecipe(r),text:()=>recShareText(r),copied:'Testo della ricetta copiato',edit:()=>recEditor(r),del:()=>recDel(id)})}
+  /* v442: «Porzione in Alimenti» (prima il tondo +A): salva una porzione negli Alimenti; grigia se esiste già un alimento con lo stesso nome */
+  const dis=recIsFood(r);
+  itemMenu(btn,{share:()=>shareRecipe(r),text:()=>recShareText(r),copied:'Testo della ricetta copiato',food:()=>rec2food(r),disMsg:'Negli Alimenti esiste già un alimento con questo nome',edit:()=>recEditor(r),del:()=>recDel(id)},
+    [['info','Informazioni'],['share','Condividi'],['copy','Copia'],['food','Porzione in Alimenti',dis],['edit','Modifica'],['del','Rimuovi']])}
 function foodMenu(id,btn){const f=S.foods.find(x=>x.id===id);if(!f)return;
   itemMenu(btn,{share:()=>foodShare(f),text:()=>foodText(f),copied:'Testo dell\'alimento copiato',edit:()=>foodForm(f,false),del:()=>foodDel(id)})}
 function histEdit(i){if(!S.history[i])return;
@@ -2211,7 +2217,6 @@ document.addEventListener('click',e=>{
   if(b.dataset.hmenu!==undefined){histMenu(+b.dataset.hmenu,b);return}
   if(b.dataset.fmenu){foodMenu(b.dataset.fmenu,b);return}
   if(b.dataset.rmenu){recMenu(b.dataset.rmenu,b);return}
-  if(b.dataset.pmenu){recPorzMenu(b.dataset.pmenu,b);return}
   if(b.id==='mealDel'&&ui.meal){const k=ui.meal,sn=isSnack(k),nm=mealName(k),dopo=sn&&S.day.order.filter(isSnack).some(x=>snackN(x)>snackN(k));
     const art=sn?'lo ':k==='pranzo'?'il ':'la ';
     sheet(`<h3>Eliminare ${art}${sn?nm:nm.toLowerCase()}?</h3><p class="hm">${sn?'Lo spuntino':'Il pasto'}, i suoi alimenti e la sua chat verranno eliminati.${dopo?' Gli spuntini successivi vengono rinumerati.':''}<br>Potrai riaggiungerne uno nuovo con il tasto <b>+</b></p><div class="row between"><button class="btn ghost dg" id="noSheet">Annulla</button><button class="btn bad dg" id="okMealDel">Elimina</button></div>`);
@@ -2359,9 +2364,8 @@ function renderRecipes(){fdKill();
   list.forEach(r=>{const L=letterOf(r.nome||'?');if(L!==cur){cur=L;h+=`<div class="letter">${L}</div>`}const ing=r.items||r.ingredienti||[],n=r.items?(r.porzioni||1):1,t=sum(ing);t.kcal=t.kcal/n;
     h+=`<details class="card food" data-rid="${esc(r.id)}"><summary><span class="nm">${esc(r.nome)}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>per porzione</small></span></summary>
     <button class="hmore" data-rmenu="${esc(r.id)}" aria-label="Altre azioni">${DOTS_SVG}</button>
-    ${r.items?`<div class="mbox rview">${mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'})}</div>${recNoteBox(r,false).replace('card mbox rnotebox','mbox rview rnotebox')}${(r.porzioni||1)>1?`<div class="mbox rview rpor1">${porzBox(r.items,r.porzioni||1,r)}<button class="hmore" data-pmenu="${esc(r.id)}" aria-label="Altre azioni">${DOTS_SVG}</button></div>`:''}`
+    ${r.items?`<div class="mbox rview">${mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'})}</div>${recNoteBox(r,false).replace('card mbox rnotebox','mbox rview rnotebox')}${(r.porzioni||1)>1?`<div class="mbox rview rpor1">${porzBox(r.items,r.porzioni||1,r)}</div>`:''}`
       :(ing.length?`<div class="hm" style="margin-top:8px">${ing.map(i=>`• ${esc(i.nome)} ${esc(i.quantita||'')} — ${f0(i.kcal)} kcal`).join('<br>')}</div>`:'')}
-    <div class="rshr"><div class="rsc"><button class="btn std2 rcirc" data-rec2food="${esc(r.id)}"${recIsFood(r)?' disabled':''} aria-label="Trasforma una porzione in alimento"><span class="pa">+A</span></button><small>1 Porzione<br>in Alimento</small></div><div class="rsc"><button class="btn std2 rcirc" data-sharerecipe="${esc(r.id)}" aria-label="Condividi ricetta">${SHARE_SVG}</button><small>Condividi<br>Ricetta</small></div></div>
     <div style="height:22px"></div></details>`});
   $('#recList').innerHTML=h;
   document.querySelectorAll('#recList details.food').forEach(d=>bindCloseDetails(d));
@@ -2466,14 +2470,10 @@ function rec2food(r){const n=Math.max(1,+r.porzioni||1),it=r.items||r.ingredient
 function recShareText(r){const n=Math.max(1,+r.porzioni||1),it=r.items||[],t=sum(it),g=(k)=>t[k]==null?'—':fk(k,t[k])+' g',p=k=>t[k]==null?'—':fk(k,t[k]/n)+' g';
   const L=[`🍽️ *${titleCase(r.nome||'Ricetta')}*`,`${n} ${n===1?'porzione':'porzioni'}`,''];
   if(it.length){L.push('*Ingredienti (ricetta intera)*');it.forEach(i=>L.push(`• ${i.nome}${i.quantita?' – '+i.quantita:''} – ${f0(i.kcal)} kcal`));L.push('',`*Totale ricetta: ${f0(t.kcal)} kcal*`,
-    `Carboidrati ${g('carboidrati')} (di cui zuccheri ${g('zuccheri')})`,`Proteine ${g('proteine')}`,`Grassi ${g('grassi')} (di cui saturi ${g('saturi')})`,`Fibre ${g('fibre')}`,`Sale ${g('sale')}`)}
+    `Carboidrati ${g('carboidrati')} (di cui zuccheri ${g('zuccheri')})`,`Proteine ${g('proteine')}`,`Grassi ${g('grassi')} (di cui saturi ${g('saturi')})`,`Fibre ${g('fibre')}`,`Sale ${g('sale')}`,
+    ...(n>1?['',`*1 porzione: ${f0(t.kcal/n)} kcal*`,`Carboidrati ${p('carboidrati')} (di cui zuccheri ${p('zuccheri')})`,`Proteine ${p('proteine')}`,`Grassi ${p('grassi')} (di cui saturi ${p('saturi')})`,`Fibre ${p('fibre')}`,`Sale ${p('sale')}`]:[]))}
   const N=recNoteLines(r);if(N.length){L.push('','*Note*');N.forEach(x=>L.push('• '+x))}
   L.push('','— Condiviso da Kcal');return L.join('\n')}
-/* v441: menu a tre puntini del blocco «1 porzione» (solo Informazioni, Condividi, Copia: il testo è solo quello della porzione) */
-function recPorzText(r){const n=Math.max(1,+r.porzioni||1),t=sum(r.items||[]),p=k=>t[k]==null?'—':fk(k,t[k]/n)+' g';
-  return [`🍽️ *${titleCase(r.nome||'Ricetta')}*`,'',`*1 porzione: ${f0(t.kcal/n)} kcal*`,`Carboidrati ${p('carboidrati')} (di cui zuccheri ${p('zuccheri')})`,`Proteine ${p('proteine')}`,`Grassi ${p('grassi')} (di cui saturi ${p('saturi')})`,`Fibre ${p('fibre')}`,`Sale ${p('sale')}`,'','— Condiviso da Kcal'].join('\n')}
-function recPorzMenu(id,btn){const r=S.recipes.find(x=>x.id===id);if(!r)return;
-  itemMenu(btn,{share:()=>shareRecipe(r,recPorzText(r),'Testo di una porzione copiato'),text:()=>recPorzText(r),copied:'Testo di una porzione copiato'},[['info','Informazioni'],['share','Condividi'],['copy','Copia']])}
 async function shareRecipe(r,txt,msg){const text=txt||recShareText(r);
   const copy=async m=>{try{await navigator.clipboard.writeText(text);toast(m)}catch(e){toast('Impossibile copiare il testo')}};
   if(navigator.share){try{await navigator.share({title:r.nome||'Ricetta',text});return}catch(e){if(e&&e.name==='AbortError'){copy(msg||'Testo della ricetta copiato');return}}}
