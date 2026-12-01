@@ -1420,7 +1420,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 444</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 445</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -3073,16 +3073,17 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-segs]');if
 $('#addMeal').onclick=()=>{const o=S.day.order,ns=o.filter(isSnack).length;
   sheet(`<h3>Aggiungi un Pasto</h3><div class="addlist">${BASE.map(k=>`<button class="btn ghost" data-addm="${k}" ${o.includes(k)?'disabled':''}>${mealName(k)}<small>${o.includes(k)?'già aggiunto':''}</small></button>`).join('')}<button class="btn ghost" data-addm="spuntino" ${ns>=MAXSN?'disabled':''}>Spuntino<small>${ns>=MAXSN?'massimo '+MAXSN+' raggiunto':'sarà lo Spuntino '+(ns+1)}</small></button></div><div class="row" style="justify-content:flex-start"><button class="btn ghost dg" id="noSheet">Annulla</button></div>`);
   document.querySelectorAll('[data-addm]').forEach(x=>x.onclick=()=>{closeSheet();addMeal(x.dataset.addm)})};
-/* v150, v151: tenendo premuto per 1 secondo un qualsiasi tasto della barra in basso (selezionato o no) l'app si aggiorna (riparte dal Diario come ogni aggiornamento) */
+/* v150, v151, v445: tenendo premuto un qualsiasi tasto della barra in basso (selezionato o no) l'app si aggiorna appena scatta la pressione lunga di sistema (prima vibrazione, evento contextmenu; timer di riserva 520 ms), come per le pillole */
 {const nav=$('#nav'),OK=['diario','alimenti','ricette','storico','impost'];let t=null,x0=0,y0=0,fired=false;
  const stop=()=>{clearTimeout(t);t=null};
+ const go=()=>{if(fired)return;stop();fired=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}
+   const pt=$('#ptr');if(pt){pt.textContent='Aggiornamento…';pt.classList.add('on')}setTimeout(()=>location.reload(),400)};
  nav.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-v]');fired=false;if(!b||!OK.includes(b.dataset.v))return;
-   x0=e.clientX;y0=e.clientY;stop();t=setTimeout(()=>{t=null;fired=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}
-     const pt=$('#ptr');if(pt){pt.textContent='Aggiornamento…';pt.classList.add('on')}setTimeout(()=>location.reload(),700)},1000)});
+   x0=e.clientX;y0=e.clientY;stop();t=setTimeout(go,520)});
  nav.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>nav.addEventListener(ev,stop));
  nav.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopPropagation()}},true);
- nav.addEventListener('contextmenu',e=>{if(e.target.closest('button[data-v]'))e.preventDefault()});}
+ nav.addEventListener('contextmenu',e=>{if(e.target.closest('button[data-v]')){e.preventDefault();go()}});}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())}catch(e){}
 boot();msgCur();setTimeout(msgCur,400);hideSplash();
 }
