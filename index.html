@@ -1277,6 +1277,12 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-alimenti details.food:not([open]) .hmore{display:none}
 #v-alimenti details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #v-alimenti details.food summary .nm{padding-right:40px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
+/* v440: Ricette, tre puntini come negli Alimenti */
+#v-ricette details.food{position:relative}
+#v-ricette details.food:not([open]) .hmore{display:none}
+#v-ricette details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#v-ricette details.food summary .nm{padding-right:40px}
+#recList .rshr{margin-bottom:0!important}
 /* v434: Aggiungi/Modifica Alimento, foto: titolo sopra la foto; tre puntini bianchi su cerchio scuro semitrasparente in alto a destra (si vedono su qualsiasi foto) */
 .foodsheet .sl3l{min-height:0}
 .foodsheet .sl3i.empty{cursor:pointer}
@@ -1410,7 +1416,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 439</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 440</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2138,6 +2144,10 @@ async function foodShare(f){const text=foodText(f);
   if(navigator.share){try{await navigator.share({title:f.nome,text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo dell\'alimento copiato');return}}}
   copy('Testo dell\'alimento copiato: incollalo dove vuoi')}
 function foodDel(id){const f=S.foods.find(x=>x.id===id);sheet(`<h3>Eliminare «${esc(f?f.nome:'')}»?</h3><p class="hm">Verranno eliminate anche le sue foto. Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelF">Elimina</button></div>`);$('#okDelF').onclick=async()=>{if(f)for(const k of Object.values(f.foto||{}))await IDB.del(k);S.foods=S.foods.filter(x=>x.id!==id);save();closeSheet();render();toast('Alimento eliminato')}}
+function recDel(id){const r=S.recipes.find(x=>x.id===id);sheet(`<h3>Eliminare «${esc(r?r.nome:'')}»?</h3><p class="hm">La ricetta verrà eliminata. Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelR">Elimina</button></div>`);$('#okDelR').onclick=()=>{S.recipes=S.recipes.filter(x=>x.id!==id);save();closeSheet();render();toast('Ricetta eliminata')}}
+/* v440: Ricette, stesso menu a tre puntini di Alimenti e Storico */
+function recMenu(id,btn){const r=S.recipes.find(x=>x.id===id);if(!r)return;
+  itemMenu(btn,{share:()=>shareRecipe(r),text:()=>recShareText(r),copied:'Testo della ricetta copiato',edit:()=>recEditor(r),del:()=>recDel(id)})}
 function foodMenu(id,btn){const f=S.foods.find(x=>x.id===id);if(!f)return;
   itemMenu(btn,{share:()=>foodShare(f),text:()=>foodText(f),copied:'Testo dell\'alimento copiato',edit:()=>foodForm(f,false),del:()=>foodDel(id)})}
 function histEdit(i){if(!S.history[i])return;
@@ -2147,14 +2157,14 @@ function histDel(i){sheet(`<h3>Eliminare questa giornata?</h3><p class="hm">Non 
 
 /* v430: Storico, pillola chiusa: tenendo premuto 1 secondo il telefono vibra e si apre lo stesso menu dei tre puntini */
 (function(){let t=null,x0=0,y0=0,sup=0;const clr=()=>{if(t){clearTimeout(t);t=null}};
- document.addEventListener('pointerdown',e=>{const sm=e.target.closest&&e.target.closest('#histList details.hday:not([open]) > summary,#foodList details.food:not([open]) > summary');if(!sm||e.button>0)return;clr();x0=e.clientX;y0=e.clientY;
+ document.addEventListener('pointerdown',e=>{const sm=e.target.closest&&e.target.closest('#histList details.hday:not([open]) > summary,#foodList details.food:not([open]) > summary,#recList details.food:not([open]) > summary');if(!sm||e.button>0)return;clr();x0=e.clientX;y0=e.clientY;
   t=setTimeout(()=>{t=null;if(document.querySelector('.hmenuw'))return;sup=Date.now();try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}lpMenu(sm)},520)},{passive:true});
  document.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)clr()},{passive:true});
  ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,clr,{passive:true,capture:true}));
- document.addEventListener('click',e=>{if(sup&&Date.now()-sup<1500&&e.target.closest&&e.target.closest('#histList summary,#foodList summary')){e.preventDefault();e.stopPropagation();sup=0}},true);
+ document.addEventListener('click',e=>{if(sup&&Date.now()-sup<1500&&e.target.closest&&e.target.closest('#histList summary,#foodList summary,#recList summary')){e.preventDefault();e.stopPropagation();sup=0}},true);
  /* Android: la pressione lunga di sistema (quella che fa «tum») lancia l'evento contextmenu: il menu si apre proprio lì */
- document.addEventListener('contextmenu',e=>{const sm=e.target.closest&&e.target.closest('#histList summary,#foodList summary');if(!sm)return;e.preventDefault();const d=sm.parentElement;if(d.open)return;clr();sup=Date.now();lpMenu(sm)});
- function lpMenu(sm){const d=sm.parentElement;if(d.dataset.hix!==undefined)histMenu(+d.dataset.hix,sm);else if(d.dataset.fid)foodMenu(d.dataset.fid,sm)}
+ document.addEventListener('contextmenu',e=>{const sm=e.target.closest&&e.target.closest('#histList summary,#foodList summary,#recList summary');if(!sm)return;e.preventDefault();const d=sm.parentElement;if(d.open)return;clr();sup=Date.now();lpMenu(sm)});
+ function lpMenu(sm){const d=sm.parentElement;if(d.dataset.hix!==undefined)histMenu(+d.dataset.hix,sm);else if(d.dataset.fid)foodMenu(d.dataset.fid,sm);else if(d.dataset.rid)recMenu(d.dataset.rid,sm)}
 })();
 function renderSet(){
   const s=S.settings;
@@ -2198,6 +2208,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.addrec){return addRecipe(b.dataset.addrec)}
   if(b.dataset.hmenu!==undefined){histMenu(+b.dataset.hmenu,b);return}
   if(b.dataset.fmenu){foodMenu(b.dataset.fmenu,b);return}
+  if(b.dataset.rmenu){recMenu(b.dataset.rmenu,b);return}
   if(b.id==='mealDel'&&ui.meal){const k=ui.meal,sn=isSnack(k),nm=mealName(k),dopo=sn&&S.day.order.filter(isSnack).some(x=>snackN(x)>snackN(k));
     const art=sn?'lo ':k==='pranzo'?'il ':'la ';
     sheet(`<h3>Eliminare ${art}${sn?nm:nm.toLowerCase()}?</h3><p class="hm">${sn?'Lo spuntino':'Il pasto'}, i suoi alimenti e la sua chat verranno eliminati.${dopo?' Gli spuntini successivi vengono rinumerati.':''}<br>Potrai riaggiungerne uno nuovo con il tasto <b>+</b></p><div class="row between"><button class="btn ghost dg" id="noSheet">Annulla</button><button class="btn bad dg" id="okMealDel">Elimina</button></div>`);
@@ -2210,7 +2221,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.sharerecipe){const r=S.recipes.find(x=>x.id===b.dataset.sharerecipe);if(r)shareRecipe(r);return}
   if(b.dataset.rec2food){const r=S.recipes.find(x=>x.id===b.dataset.rec2food);if(r&&!recIsFood(r))rec2food(r);return}
   if(b.dataset.editrecipe){const r=S.recipes.find(x=>x.id===b.dataset.editrecipe);if(r)recEditor(r);return}
-  if(b.dataset.delrecipe){const id=b.dataset.delrecipe,r=S.recipes.find(x=>x.id===id);sheet(`<h3>Eliminare «${esc(r?r.nome:'')}»?</h3><p class="hm">La ricetta verrà eliminata. Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelR">Elimina</button></div>`);$('#okDelR').onclick=()=>{S.recipes=S.recipes.filter(x=>x.id!==id);save();closeSheet();render();toast('Ricetta eliminata')};return}
+  if(b.dataset.delrecipe){recDel(b.dataset.delrecipe);return}
   if(b.id==='addFood'){/* v255: si apre toccando il cerchio + e la parte della scritta fino alla seconda «g» di «Aggiungi» (testo «Agg»); il resto della pillola non fa nulla */
     let lim=0;try{const tn=[...b.childNodes].find(n=>n.nodeType===3),rg=document.createRange();rg.setStart(tn,0);rg.setEnd(tn,3);lim=rg.getBoundingClientRect().right+4}catch(_){}
     if(e.target.closest('.pl')||(lim&&e.clientX<=lim))return addFoodStart();return}
@@ -2344,10 +2355,11 @@ function renderRecipes(){fdKill();
   let h='',cur='';
   list.forEach(r=>{const L=letterOf(r.nome||'?');if(L!==cur){cur=L;h+=`<div class="letter">${L}</div>`}const ing=r.items||r.ingredienti||[],n=r.items?(r.porzioni||1):1,t=sum(ing);t.kcal=t.kcal/n;
     h+=`<details class="card food" data-rid="${esc(r.id)}"><summary><span class="nm">${esc(r.nome)}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>per porzione</small></span></summary>
+    <button class="hmore" data-rmenu="${esc(r.id)}" aria-label="Altre azioni">${DOTS_SVG}</button>
     ${r.items?`<div class="mbox rview">${mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'})}</div>${recNoteBox(r,false).replace('card mbox rnotebox','mbox rview rnotebox')}${(r.porzioni||1)>1?`<div class="mbox rview rpor1">${porzBox(r.items,r.porzioni||1,r)}</div>`:''}`
       :(ing.length?`<div class="hm" style="margin-top:8px">${ing.map(i=>`• ${esc(i.nome)} ${esc(i.quantita||'')} — ${f0(i.kcal)} kcal`).join('<br>')}</div>`:'')}
     <div class="rshr"><div class="rsc"><button class="btn std2 rcirc" data-rec2food="${esc(r.id)}"${recIsFood(r)?' disabled':''} aria-label="Trasforma una porzione in alimento"><span class="pa">+A</span></button><small>1 Porzione<br>in Alimento</small></div><div class="rsc"><button class="btn std2 rcirc" data-sharerecipe="${esc(r.id)}" aria-label="Condividi ricetta">${SHARE_SVG}</button><small>Condividi<br>Ricetta</small></div></div>
-    <div class="row between rbt3"><button class="btn sm ghost std2" data-collapse>Annulla</button><button class="btn sm ghost std2" data-editrecipe="${esc(r.id)}">Modifica</button><button class="btn sm ghost std2" data-delrecipe="${esc(r.id)}">Elimina</button></div></details>`});
+    <div style="height:22px"></div></details>`});
   $('#recList').innerHTML=h;
   document.querySelectorAll('#recList details.food').forEach(d=>bindCloseDetails(d));
 }
