@@ -1267,6 +1267,9 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 .hmi i{display:flex;width:24px;height:24px;color:light-dark(#1f4d35,#fff)}
 .hmi i svg{width:24px;height:24px}
 .hmi:active,.hmi.pressed{background:light-dark(rgba(31,77,53,.12),rgba(255,255,255,.14))}
+/* v430: area cliccabile dei tre puntini più larga (verso sinistra, fin quasi a metà strada dalle kcal) e niente selezione sulla pressione lunga */
+.hmore::after{content:'';position:absolute;top:-6px;bottom:-8px;left:-16px;right:-4px}
+#v-storico details.hday summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -1387,7 +1390,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 429</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 430</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2039,7 +2042,7 @@ function renderRec(){
 function renderHist(){fdKill();
   {const c=$('#histCnt');if(c)c.textContent=S.history.length===1?'1 giornata':S.history.length+' giornate'}
   $('#histList').innerHTML=S.history.length?S.history.map((h,ix)=>{const t=h.tot,max=h.target+h.margin,st=t.kcal<=h.target?'ok':t.kcal<=max?'warn':'bad';const d=new Date(h.start);
-    return`<details class="card hday"><summary><span class="nm"><span class="dot" style="background:var(--${st})"></span>${(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>su ${f0(h.target)}</small></span></summary>
+    return`<details class="card hday" data-hix="${ix}"><summary><span class="nm"><span class="dot" style="background:var(--${st})"></span>${(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>su ${f0(h.target)}</small></span></summary>
     <button class="hmore" data-hmenu="${ix}" aria-label="Altre azioni">${DOTS_SVG}</button>
     <div class="hstat"><span class="hleft ${st==='ok'?'ok':st==='warn'?'warn':'bad'}">${st==='ok'?`Restano ${f0(h.target-t.kcal)} kcal`:st==='warn'?`Bonus di ${f0(t.kcal-h.target)} kcal`:`Oltre di ${f0(t.kcal-max)} kcal`}</span></div>
     <div style="margin-top:12px"><b class="ht">Riepilogo:</b> <b class="hm">${f0(t.kcal)} kcal</b></div>
@@ -2088,6 +2091,16 @@ function histEdit(i){if(!S.history[i])return;
     if(S.parked){toast('Stai già modificando un\'altra giornata: premi «Salva» nel Diario');go('diario');return}
     ui.view='diario';hpush({v:'diario'});ui.dv=i;ui.hmeal=null;ui.meal=null;ui.toTop=true;render();$('#main').scrollTop=0;}
 function histDel(i){sheet(`<h3>Eliminare questa giornata?</h3><p class="hm">Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelH">Elimina</button></div>`);$('#okDelH').onclick=()=>{S.history.splice(i,1);save();closeSheet();render()}}
+
+/* v430: Storico, pillola chiusa: tenendo premuto 1 secondo il telefono vibra e si apre lo stesso menu dei tre puntini */
+(function(){let t=null,x0=0,y0=0,sup=0;const clr=()=>{if(t){clearTimeout(t);t=null}};
+ document.addEventListener('pointerdown',e=>{const sm=e.target.closest&&e.target.closest('#histList details.hday:not([open]) > summary');if(!sm||e.button>0)return;clr();x0=e.clientX;y0=e.clientY;
+  t=setTimeout(()=>{t=null;const ix=+sm.parentElement.dataset.hix;if(!S.history[ix])return;sup=Date.now();try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}histMenu(ix,sm)},1000)},{passive:true});
+ document.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)clr()},{passive:true});
+ ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,clr,{passive:true,capture:true}));
+ document.addEventListener('click',e=>{if(sup&&Date.now()-sup<1500&&e.target.closest&&e.target.closest('#histList summary')){e.preventDefault();e.stopPropagation();sup=0}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#histList summary'))e.preventDefault()});
+})();
 function renderSet(){
   const s=S.settings;
   $('#keep').value=String(s.keepDays);
