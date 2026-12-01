@@ -1277,6 +1277,8 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-alimenti details.food:not([open]) .hmore{display:none}
 #v-alimenti details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #v-alimenti details.food summary .nm{padding-right:40px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
+/* v441: blocco «1 porzione» della ricetta aperta: spazio sopra raddoppiato (10→20 px) e tre puntini a fianco */
+#v-ricette details.food[open] .rview.rpor1{margin-top:20px;position:relative}
 /* v440: Ricette, tre puntini come negli Alimenti */
 #v-ricette details.food{position:relative}
 #v-ricette details.food:not([open]) .hmore{display:none}
@@ -1416,7 +1418,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 440</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 441</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2209,6 +2211,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.hmenu!==undefined){histMenu(+b.dataset.hmenu,b);return}
   if(b.dataset.fmenu){foodMenu(b.dataset.fmenu,b);return}
   if(b.dataset.rmenu){recMenu(b.dataset.rmenu,b);return}
+  if(b.dataset.pmenu){recPorzMenu(b.dataset.pmenu,b);return}
   if(b.id==='mealDel'&&ui.meal){const k=ui.meal,sn=isSnack(k),nm=mealName(k),dopo=sn&&S.day.order.filter(isSnack).some(x=>snackN(x)>snackN(k));
     const art=sn?'lo ':k==='pranzo'?'il ':'la ';
     sheet(`<h3>Eliminare ${art}${sn?nm:nm.toLowerCase()}?</h3><p class="hm">${sn?'Lo spuntino':'Il pasto'}, i suoi alimenti e la sua chat verranno eliminati.${dopo?' Gli spuntini successivi vengono rinumerati.':''}<br>Potrai riaggiungerne uno nuovo con il tasto <b>+</b></p><div class="row between"><button class="btn ghost dg" id="noSheet">Annulla</button><button class="btn bad dg" id="okMealDel">Elimina</button></div>`);
@@ -2356,7 +2359,7 @@ function renderRecipes(){fdKill();
   list.forEach(r=>{const L=letterOf(r.nome||'?');if(L!==cur){cur=L;h+=`<div class="letter">${L}</div>`}const ing=r.items||r.ingredienti||[],n=r.items?(r.porzioni||1):1,t=sum(ing);t.kcal=t.kcal/n;
     h+=`<details class="card food" data-rid="${esc(r.id)}"><summary><span class="nm">${esc(r.nome)}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>per porzione</small></span></summary>
     <button class="hmore" data-rmenu="${esc(r.id)}" aria-label="Altre azioni">${DOTS_SVG}</button>
-    ${r.items?`<div class="mbox rview">${mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'})}</div>${recNoteBox(r,false).replace('card mbox rnotebox','mbox rview rnotebox')}${(r.porzioni||1)>1?`<div class="mbox rview rpor1">${porzBox(r.items,r.porzioni||1,r)}</div>`:''}`
+    ${r.items?`<div class="mbox rview">${mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'})}</div>${recNoteBox(r,false).replace('card mbox rnotebox','mbox rview rnotebox')}${(r.porzioni||1)>1?`<div class="mbox rview rpor1">${porzBox(r.items,r.porzioni||1,r)}<button class="hmore" data-pmenu="${esc(r.id)}" aria-label="Altre azioni">${DOTS_SVG}</button></div>`:''}`
       :(ing.length?`<div class="hm" style="margin-top:8px">${ing.map(i=>`• ${esc(i.nome)} ${esc(i.quantita||'')} — ${f0(i.kcal)} kcal`).join('<br>')}</div>`:'')}
     <div class="rshr"><div class="rsc"><button class="btn std2 rcirc" data-rec2food="${esc(r.id)}"${recIsFood(r)?' disabled':''} aria-label="Trasforma una porzione in alimento"><span class="pa">+A</span></button><small>1 Porzione<br>in Alimento</small></div><div class="rsc"><button class="btn std2 rcirc" data-sharerecipe="${esc(r.id)}" aria-label="Condividi ricetta">${SHARE_SVG}</button><small>Condividi<br>Ricetta</small></div></div>
     <div style="height:22px"></div></details>`});
@@ -2463,14 +2466,18 @@ function rec2food(r){const n=Math.max(1,+r.porzioni||1),it=r.items||r.ingredient
 function recShareText(r){const n=Math.max(1,+r.porzioni||1),it=r.items||[],t=sum(it),g=(k)=>t[k]==null?'—':fk(k,t[k])+' g',p=k=>t[k]==null?'—':fk(k,t[k]/n)+' g';
   const L=[`🍽️ *${titleCase(r.nome||'Ricetta')}*`,`${n} ${n===1?'porzione':'porzioni'}`,''];
   if(it.length){L.push('*Ingredienti (ricetta intera)*');it.forEach(i=>L.push(`• ${i.nome}${i.quantita?' – '+i.quantita:''} – ${f0(i.kcal)} kcal`));L.push('',`*Totale ricetta: ${f0(t.kcal)} kcal*`,
-    `Carboidrati ${g('carboidrati')} (di cui zuccheri ${g('zuccheri')})`,`Proteine ${g('proteine')}`,`Grassi ${g('grassi')} (di cui saturi ${g('saturi')})`,`Fibre ${g('fibre')}`,`Sale ${g('sale')}`,
-    ...(n>1?['',`*1 porzione: ${f0(t.kcal/n)} kcal*`,`Carboidrati ${p('carboidrati')} (di cui zuccheri ${p('zuccheri')})`,`Proteine ${p('proteine')}`,`Grassi ${p('grassi')} (di cui saturi ${p('saturi')})`,`Fibre ${p('fibre')}`,`Sale ${p('sale')}`]:[]))}
+    `Carboidrati ${g('carboidrati')} (di cui zuccheri ${g('zuccheri')})`,`Proteine ${g('proteine')}`,`Grassi ${g('grassi')} (di cui saturi ${g('saturi')})`,`Fibre ${g('fibre')}`,`Sale ${g('sale')}`)}
   const N=recNoteLines(r);if(N.length){L.push('','*Note*');N.forEach(x=>L.push('• '+x))}
   L.push('','— Condiviso da Kcal');return L.join('\n')}
-async function shareRecipe(r){const text=recShareText(r);
+/* v441: menu a tre puntini del blocco «1 porzione» (solo Informazioni, Condividi, Copia: il testo è solo quello della porzione) */
+function recPorzText(r){const n=Math.max(1,+r.porzioni||1),t=sum(r.items||[]),p=k=>t[k]==null?'—':fk(k,t[k]/n)+' g';
+  return [`🍽️ *${titleCase(r.nome||'Ricetta')}*`,'',`*1 porzione: ${f0(t.kcal/n)} kcal*`,`Carboidrati ${p('carboidrati')} (di cui zuccheri ${p('zuccheri')})`,`Proteine ${p('proteine')}`,`Grassi ${p('grassi')} (di cui saturi ${p('saturi')})`,`Fibre ${p('fibre')}`,`Sale ${p('sale')}`,'','— Condiviso da Kcal'].join('\n')}
+function recPorzMenu(id,btn){const r=S.recipes.find(x=>x.id===id);if(!r)return;
+  itemMenu(btn,{share:()=>shareRecipe(r,recPorzText(r),'Testo di una porzione copiato'),text:()=>recPorzText(r),copied:'Testo di una porzione copiato'},[['info','Informazioni'],['share','Condividi'],['copy','Copia']])}
+async function shareRecipe(r,txt,msg){const text=txt||recShareText(r);
   const copy=async m=>{try{await navigator.clipboard.writeText(text);toast(m)}catch(e){toast('Impossibile copiare il testo')}};
-  if(navigator.share){try{await navigator.share({title:r.nome||'Ricetta',text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo della ricetta copiato');return}}}
-  copy('Testo della ricetta copiato: incollalo dove vuoi')}
+  if(navigator.share){try{await navigator.share({title:r.nome||'Ricetta',text});return}catch(e){if(e&&e.name==='AbortError'){copy(msg||'Testo della ricetta copiato');return}}}
+  copy((msg||'Testo della ricetta copiato')+': incollalo dove vuoi')}
 /* v281: uscita dall'editor (Annulla o gesto Indietro): se c'è qualcosa chiede «Vuoi uscire senza salvare?»; con le note aperte bisogna usare «Chiudi note» */
 function recExit(){if(!RD)return closeSheet();if(RD.noteMode){toast('Tocca «Chiudi note» per chiudere le note');return}
   if(!recDirty()){RD=null;closeSheet();return}
