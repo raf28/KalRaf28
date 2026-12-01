@@ -1274,11 +1274,13 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-alimenti details.food:not([open]) .hmore{display:none}
 #v-alimenti details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #v-alimenti details.food summary .nm{padding-right:40px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
-/* v433: Aggiungi/Modifica Alimento, foto: titolo sopra la foto; X rossa su fondo bianco (stessa sfumatura e rilievo della X della Lista alimenti) nell'angolo in alto a destra */
+/* v434: Aggiungi/Modifica Alimento, foto: titolo sopra la foto; tre puntini bianchi su cerchio scuro semitrasparente in alto a destra (si vedono su qualsiasi foto) */
 .foodsheet .sl3l{min-height:0}
-.foodsheet .sl3i .sl3x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:var(--bad);font-size:20px;font-weight:400;line-height:1;display:grid;place-items:center;padding:0 0 2px;margin:0;background-image:linear-gradient(to bottom,rgba(255,255,255,.25),rgba(255,255,255,0) 55%,rgba(0,0,0,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1.5px 0 rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.3)}
-.foodsheet .sl3i .sl3x::after{content:'';position:absolute;inset:-8px}
-.foodsheet .sl3i .sl3x:active,.foodsheet .sl3i .sl3x.pressed{box-shadow:inset 0 2px 3px rgba(0,0,0,.3);transform:translateY(1px)}
+.foodsheet .sl3i.empty{cursor:pointer}
+.foodsheet .sl3i .sl3m{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;margin:0;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;box-shadow:none}
+.foodsheet .sl3i .sl3m svg{width:20px;height:20px}
+.foodsheet .sl3i .sl3m::after{content:'';position:absolute;inset:-8px}
+.foodsheet .sl3i .sl3m:active,.foodsheet .sl3i .sl3m.pressed{background:rgba(0,0,0,.75);transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -1399,7 +1401,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 433</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 434</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2070,6 +2072,8 @@ const HM_ICO={
  get share(){return SHARE_SVG},
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.6"/><path d="M15.5 8.5V6a2.6 2.6 0 0 0-2.6-2.6H6A2.6 2.6 0 0 0 3.4 6v6.9A2.6 2.6 0 0 0 6 15.5h2.5"/></svg>',
  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ gal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>',
  del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>'};
 function histText(h){const t=h.tot,d=new Date(h.start);
   const dn=(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
@@ -2083,19 +2087,20 @@ async function histShare(h){const text=histText(h);
   const copy=async m=>{try{await navigator.clipboard.writeText(text);toast(m)}catch(e){toast('Impossibile copiare il testo')}};
   if(navigator.share){try{await navigator.share({title:'Giornata alimentare',text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo della giornata copiato');return}}}
   copy('Testo della giornata copiato: incollalo dove vuoi')}
-function itemMenu(btn,A){if(document.querySelector('.modal.hmenuw'))return;
+function itemMenu(btn,A,items,near){if(document.querySelector('.modal.hmenuw'))return;
+  const IT=items||[['info','Informazioni'],['share','Condividi'],['copy','Copia'],['edit','Modifica'],['del','Rimuovi']];
   const o=document.createElement('div');o.className='modal cfm hmenuw';
-  o.innerHTML=`<div class="hmenu" role="menu">${[['info','Informazioni'],['share','Condividi'],['copy','Copia'],['edit','Modifica'],['del','Rimuovi']].map(([k,l])=>`<button class="hmi" role="menuitem" data-a="${k}"><i>${HM_ICO[k]}</i><span>${l}</span></button>`).join('')}</div>`;
+  o.innerHTML=`<div class="hmenu" role="menu">${IT.map(([k,l])=>`<button class="hmi" role="menuitem" data-a="${k}"><i>${HM_ICO[k]}</i><span>${l}</span></button>`).join('')}</div>`;
   document.body.appendChild(o);
   const m=o.firstChild,r=btn.getBoundingClientRect();let top=r.bottom+2;const H=m.offsetHeight;if(top+H>innerHeight-16)top=Math.max(16,innerHeight-16-H);m.style.top=top+'px';
+  if(near){/* v434: sotto il bottone toccato, dentro lo schermo (foto in tre colonne) */const W=m.offsetWidth;m.style.right='auto';m.style.left=Math.min(Math.max(14,r.right-W),innerWidth-14-W)+'px'}
   let cw=null;const close=()=>{if(cw){const w=cw;cw=null;try{w.destroy()}catch(e){}}o.remove()};
   try{if(window.CloseWatcher){cw=new CloseWatcher();cw.onclose=()=>{cw=null;o.remove()}}}catch(e){}
   o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;close();
     if(a==='info')showInfo();
     else if(a==='share')A.share();
     else if(a==='copy'){navigator.clipboard.writeText(A.text()).then(()=>toast(A.copied)).catch(()=>toast('Impossibile copiare il testo'))}
-    else if(a==='edit')A.edit();
-    else if(a==='del')A.del()}}
+    else if(A[a])A[a]()}}
 function histMenu(ix,btn){const h=S.history[ix];if(!h)return;
   itemMenu(btn,{share:()=>histShare(h),text:()=>histText(h),copied:'Testo della giornata copiato',edit:()=>histEdit(ix),del:()=>histDel(ix)})}
 /* v432: stessa cosa per le pillole degli Alimenti */
@@ -2281,9 +2286,15 @@ function pickImage(cam){return new Promise(res=>{const i=document.createElement(
 const PHK=['confezione','confezione2','tabella'];
 const PHL={tabella:'Tabella kcal e Macro',confezione:'Confezione 1',confezione2:'Confezione 2',confezione3:'Confezione 3'};
 function slotsHtml(ph){const L=[['confezione','Confezione 1'],['confezione2','Confezione 2'],['tabella','kcal e Macro']];
-  /* v315: blocco «Foto» incorniciato come la «Scheda alimento». v433: titolo sopra la foto, tolto «Rimuovi»: X rossa nell'angolo in alto a destra della foto */
-  return`<div class="card fotoblk"><h3 style="font-size:16px">Foto</h3><div class="ph3">${L.map(([k,l])=>`<div class="sl3"><div class="sl3l">${l}</div><div class="sl3i">${ph[k]?`<img alt="${l}" src="${esc(ph[k])}"><button class="sl3x" data-unslot="${k}" aria-label="Rimuovi foto: ${l}">×</button>`:'<span>Nessuna Foto</span>'}</div><div class="sl3b"><button data-slot="${k}" data-cam="1" aria-label="Scatta foto: ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button data-slot="${k}" aria-label="Scegli file: ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></button></div></div>`).join('')}</div></div>`}
-function bindSlots(ph,redraw){document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=async()=>{const d=await pickImage(!!b.dataset.cam);if(d){ph[b.dataset.slot]=d;redraw()}});document.querySelectorAll('[data-unslot]').forEach(b=>b.onclick=()=>miniConfirm('Eliminare la foto?','Sei sicuro di voler eliminare la foto?\nVerrà cancellata definitivamente.',()=>{ph[b.dataset.unslot]=null;const c=['confezione','confezione2','confezione3'].map(k=>ph[k]).filter(Boolean);['confezione','confezione2','confezione3'].forEach((k,i)=>ph[k]=c[i]||null);redraw()}))}
+  /* v315: blocco «Foto» incorniciato come la «Scheda alimento». v434: titolo sopra la foto; in alto a destra i tre puntini (bianchi, sempre visibili) → menu: foto vuota = Scatta foto / Scegli dalla galleria (anche toccando il quadrato); foto presente = solo Rimuovi */
+  return`<div class="card fotoblk"><h3 style="font-size:16px">Foto</h3><div class="ph3">${L.map(([k,l])=>`<div class="sl3"><div class="sl3l">${l}</div><div class="sl3i${ph[k]?'':' empty'}" data-box="${k}">${ph[k]?`<img alt="${l}" src="${esc(ph[k])}">`:'<span>Nessuna Foto</span>'}<button class="sl3m" data-slotmenu="${k}" aria-label="Opzioni foto: ${l}">${DOTS_SVG}</button></div></div>`).join('')}</div></div>`}
+function bindSlots(ph,redraw){
+  const add=async(k,cam)=>{const d=await pickImage(cam);if(d){ph[k]=d;redraw()}};
+  const del=k=>miniConfirm('Eliminare la foto?','Sei sicuro di voler eliminare la foto?\nVerrà cancellata definitivamente.',()=>{ph[k]=null;const c=['confezione','confezione2','confezione3'].map(x=>ph[x]).filter(Boolean);['confezione','confezione2','confezione3'].forEach((x,i)=>ph[x]=c[i]||null);redraw()});
+  const open=(k,btn)=>ph[k]?itemMenu(btn,{del:()=>del(k)},[['del','Rimuovi']],true)
+    :itemMenu(btn,{cam:()=>add(k,true),gal:()=>add(k,false)},[['cam','Scatta foto'],['gal','Scegli dalla galleria']],true);
+  document.querySelectorAll('[data-slotmenu]').forEach(b=>b.onclick=e=>{e.stopPropagation();open(b.dataset.slotmenu,b)});
+  document.querySelectorAll('.sl3i.empty').forEach(bx=>bx.onclick=()=>open(bx.dataset.box,bx.querySelector('[data-slotmenu]')||bx))}
 /* v171: piccola conferma sopra una finestra già aperta (es. Rimuovi foto in Modifica alimento) */
 /* v281/v284: conferma di uscita per Aggiungi/Modifica Alimento e Ricetta: a sinistra «Salva» (verde), a destra «Esci senza salvare» (rosso) */
 function exitConfirm(onExit,onSave,canSave){if(document.querySelector('.modal.cfm'))return;const o=document.createElement('div');o.className='modal cfm';
