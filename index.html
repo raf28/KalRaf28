@@ -1259,7 +1259,7 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-storico details.hday{position:relative}
 #v-storico details.hday:not([open]) .hmore{display:none}
 #v-storico details.hday[open] summary .kv{margin-right:46px}
-.hmore{position:absolute;top:2px;right:6px;width:72px;height:40px;padding-left:32px!important;box-sizing:border-box;border-radius:99px;border:0;background:transparent;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:light-dark(#1f4d35,#fff);box-shadow:none!important}
+.hmore{position:absolute;top:2px;right:6px;width:56px;height:40px;padding-left:16px!important;box-sizing:border-box;border-radius:99px;border:0;background:transparent;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:light-dark(#1f4d35,#fff);box-shadow:none!important}
 .hmore:active,.hmore.pressed{background:light-dark(rgba(31,77,53,.12),rgba(255,255,255,.16))}
 .modal.hmenuw{align-items:flex-start;justify-content:flex-end}
 .hmenu{position:absolute;right:14px;min-width:236px;background:var(--card);border:2px solid light-dark(#2c6a49,#fff);border-radius:26px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -1273,7 +1273,12 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-alimenti details.food{position:relative}
 #v-alimenti details.food:not([open]) .hmore{display:none}
 #v-alimenti details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#v-alimenti details.food summary .nm{padding-right:50px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
+#v-alimenti details.food summary .nm{padding-right:40px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
+/* v433: Aggiungi/Modifica Alimento, foto: titolo sopra la foto; X rossa su fondo bianco (stessa sfumatura e rilievo della X della Lista alimenti) nell'angolo in alto a destra */
+.foodsheet .sl3l{min-height:0}
+.foodsheet .sl3i .sl3x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:var(--bad);font-size:20px;font-weight:400;line-height:1;display:grid;place-items:center;padding:0 0 2px;margin:0;background-image:linear-gradient(to bottom,rgba(255,255,255,.25),rgba(255,255,255,0) 55%,rgba(0,0,0,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1.5px 0 rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.3)}
+.foodsheet .sl3i .sl3x::after{content:'';position:absolute;inset:-8px}
+.foodsheet .sl3i .sl3x:active,.foodsheet .sl3i .sl3x.pressed{box-shadow:inset 0 2px 3px rgba(0,0,0,.3);transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -1394,7 +1399,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 432</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 433</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2275,9 +2280,9 @@ async function compress(file,max,q){const url=URL.createObjectURL(file);const im
 function pickImage(cam){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');i.onchange=async()=>{const f=i.files[0];if(!f)return res(null);try{res(await compress(f,1100,.72))}catch(e){toast('Impossibile leggere la foto');res(null)}};i.click()})}
 const PHK=['confezione','confezione2','tabella'];
 const PHL={tabella:'Tabella kcal e Macro',confezione:'Confezione 1',confezione2:'Confezione 2',confezione3:'Confezione 3'};
-function slotsHtml(ph){const L=[['confezione','Confezione 1'],['confezione2','Confezione 2'],['tabella','Tabella kcal e Macro']];
-  /* v315: blocco «Foto» incorniciato come la «Scheda alimento» */
-  return`<div class="card fotoblk"><h3 style="font-size:16px">Foto</h3><div class="ph3">${L.map(([k,l])=>`<div class="sl3"><div class="sl3i">${ph[k]?`<img alt="${l}" src="${esc(ph[k])}">`:'<span>Nessuna Foto</span>'}</div><div class="sl3l">${k==='tabella'?'Tabella<br>kcal e Macro':l}</div><div class="sl3b"><button data-slot="${k}" data-cam="1" aria-label="Scatta foto: ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button data-slot="${k}" aria-label="Scegli file: ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></button></div><button class="sl3r btn std2" data-unslot="${k}" ${ph[k]?'':'disabled'}>Rimuovi</button></div>`).join('')}</div></div>`}
+function slotsHtml(ph){const L=[['confezione','Confezione 1'],['confezione2','Confezione 2'],['tabella','kcal e Macro']];
+  /* v315: blocco «Foto» incorniciato come la «Scheda alimento». v433: titolo sopra la foto, tolto «Rimuovi»: X rossa nell'angolo in alto a destra della foto */
+  return`<div class="card fotoblk"><h3 style="font-size:16px">Foto</h3><div class="ph3">${L.map(([k,l])=>`<div class="sl3"><div class="sl3l">${l}</div><div class="sl3i">${ph[k]?`<img alt="${l}" src="${esc(ph[k])}"><button class="sl3x" data-unslot="${k}" aria-label="Rimuovi foto: ${l}">×</button>`:'<span>Nessuna Foto</span>'}</div><div class="sl3b"><button data-slot="${k}" data-cam="1" aria-label="Scatta foto: ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button data-slot="${k}" aria-label="Scegli file: ${l}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg></button></div></div>`).join('')}</div></div>`}
 function bindSlots(ph,redraw){document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=async()=>{const d=await pickImage(!!b.dataset.cam);if(d){ph[b.dataset.slot]=d;redraw()}});document.querySelectorAll('[data-unslot]').forEach(b=>b.onclick=()=>miniConfirm('Eliminare la foto?','Sei sicuro di voler eliminare la foto?\nVerrà cancellata definitivamente.',()=>{ph[b.dataset.unslot]=null;const c=['confezione','confezione2','confezione3'].map(k=>ph[k]).filter(Boolean);['confezione','confezione2','confezione3'].forEach((k,i)=>ph[k]=c[i]||null);redraw()}))}
 /* v171: piccola conferma sopra una finestra già aperta (es. Rimuovi foto in Modifica alimento) */
 /* v281/v284: conferma di uscita per Aggiungi/Modifica Alimento e Ricetta: a sinistra «Salva» (verde), a destra «Esci senza salvare» (rosso) */
