@@ -1410,7 +1410,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 438</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 439</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1592,8 +1592,8 @@ function closeSheet(fromPop){sheetGuard=null;if(sheetCW){const w=sheetCW;sheetCW
   if(!fromPop&&history.state&&history.state.sheet){try{history.replaceState({v:ui.view,dead:1},'')}catch(e){}curDead=true}}
 /* foto a tutto schermo (Diario e Alimenti): tocca per chiudere, anche con il tasto Indietro */
 let lbEl=null,lbSkip=false,fdSkip=false,phSup=0,lbName='';
-function openLb(src,cap,name){lbName=name||'';closeLb(true);lbEl=document.createElement('div');lbEl.className='lb';lbEl.innerHTML=`<button class="lbx" aria-label="Altre azioni">${DOTS_SVG}</button><img alt="${esc(cap||'Foto')}" src="${esc(src)}">${cap?`<div class="cap">${esc(cap)}</div>`:''}`;
-  lbEl.addEventListener('click',e=>{if(Date.now()-phSup<1200)return;if(e.target.closest('.lbx')){e.stopPropagation();photoMenu(e.target.closest('.lbx'),lbEl.querySelector('img').src,lbName);return}closeLb()});document.body.appendChild(lbEl);
+function openLb(src,cap,name){lbName=name||'';closeLb(true);lbEl=document.createElement('div');lbEl.className='lb';lbEl.innerHTML=`<button class="lbx" aria-label="Altre azioni">${DOTS_SVG}</button><img alt="${esc(cap||'Foto')}" src="${esc(src)}">`;
+  lbEl.addEventListener('click',e=>{if(Date.now()-phSup<1200)return;if(e.target.closest('.lbx')){e.stopPropagation();photoMenu(e.target.closest('.lbx'),lbEl.querySelector('img').src,lbName);return}closeLb()});document.body.appendChild(lbEl);{const im=lbEl.querySelector('img'),bt=lbEl.querySelector('.lbx'),pl=()=>{if(!lbEl)return;const r=im.getBoundingClientRect();if(!r.width)return;bt.style.top=Math.max(6,r.top-bt.offsetHeight-8)+'px';bt.style.right=Math.max(8,innerWidth-r.right)+'px'};im.addEventListener('load',pl);pl();requestAnimationFrame(pl);window.addEventListener('resize',pl)}
   if('CloseWatcher' in window){try{const w=new CloseWatcher();lbCW=w;w.onclose=()=>{if(lbCW===w){lbCW=null;closeLb(true)}};return}catch(e){}}
   try{history.pushState(Object.assign({},history.state||{},{lb:1}),'')}catch(e){}}
 let lbCW=null;
@@ -1810,7 +1810,7 @@ function chatPush(meal,msg){
   if(msg.box||msg.tot)for(let i=meal.chat.length-1;i>=0;i--){const m=meal.chat[i];if(m.role!=='a'||m.err||!(m.box||m.tot))continue;
     if(m.text)meal.chat[i]=Object.assign({},m,{box:undefined,tot:undefined,list:undefined});else meal.chat.splice(i,1)}
   meal.chat.push(msg)}
-const histOf=chat=>chat.filter(m=>!m.err).slice(-10).map(m=>({role:m.role==='u'?'user':'model',parts:[{text:(m.photo?'[foto allegata] ':'')+(m.text||(m.box?'[tabella Lista alimenti mostrata]':''))+(m.list?'\n[Lista pasto: '+m.list.map(i=>i.n+' '+i.q+' '+Math.round(i.k)+' kcal').join('; ')+']':'')}]}));
+const histOf=chat=>chat.filter(m=>!m.err).slice(-10).map(m=>({role:m.role==='u'?'user':'model',parts:[{text:(m.photo?'[foto allegata] ':'')+(m.text||(m.box?'[tabella Lista alimenti mostrata]':(m.show?'[tabelle della ricetta mostrate]':'')))+(m.list?'\n[Lista pasto: '+m.list.map(i=>i.n+' '+i.q+' '+Math.round(i.k)+' kcal').join('; ')+']':'')}]}));
 
 /* ---------- invio ---------- */
 async function send(){autoPend=null;/* v260: dopo un invio AUTO legge la risposta nuova, non quella rimasta in attesa */
@@ -2376,6 +2376,8 @@ function recPrune(d,kinds,except){
   for(let i=d.chat.length-1;i>=0;i--){const m=d.chat[i];if(m===except||m.role!=='a'||m.err||!m.show||!m.show.length)continue;
     const keep=m.show.filter(k=>!kinds.includes(k));if(keep.length===m.show.length)continue;
     if(!keep.length&&!m.text&&!m.prop)d.chat.splice(i,1);else d.chat[i]=Object.assign({},m,{show:keep})}}
+/* v439: una ricetta salvata si riapre senza la conversazione: la chat parte vuota e restano solo le tre tabelle fisse in alto (ricetta, note se ci sono, 1 porzione se le porzioni sono più di una) */
+const recChatTables=d=>[];/* le tre tabelle (ricetta, note, 1 porzione) stanno già fisse in alto nell'editor: la chat riparte vuota */
 function recChatPush(d,msg){
   if(msg.show&&msg.show.length){const k=msg.show.slice();if(k.includes('porzione')&&(+d.porzioni||1)<=1&&!k.includes('totale'))k.push('totale');recPrune(d,k)}
   d.chat.push(msg)}
@@ -2394,7 +2396,7 @@ function recBodyHTML(){const d=RD;if(d.nome.trim()||d.items.length||(d.note||'')
     :(d.tbl?`<div class="card mbox">${recEmptyBox(d)}</div>`:`<div class="card"><div class="empty"><b>Il nome della ricetta e almeno un alimento in lista sono obbligatori per poterla salvare.</b><br><br>Scrivi o detta <b>il Nome della Ricetta</b>, gli <b>ingredienti con le quantità</b> e in quante <b>porzioni</b> si divide: l'Intelligenza Artificiale calcola kcal e Macro del totale e di una singola porzione.<br><br>Puoi anche <b>chiedere consigli</b> all'Intelligenza Artificiale su ingredienti, quantità, abbinamenti e sostituzioni: le domande non cambiano la ricetta.<br><br>Cotture, tempi e accortezze vengono <b>riconosciuti e messi nelle note</b> da soli; puoi anche dire «<b>Aggiungi alle note…</b>».<br>Le singole note compaiono qui sotto, nella sezione apposita, una per riga, e possono essere eliminate con la X.<br><br>Le <b>Tabelle Riassuntive</b> con la lista degli ingredienti <b>della Ricetta</b>, <b>delle Note</b> e dei valori nutrizionali e dei macro <b>di una Porzione</b> possono essere richiamate dalla chat.</div></div>`)+recNoteBox(d,true))
    +`<div class="chat" id="rChat">${d.chat.map((m,i)=>m.role==='u'?`<div class="msg u">${esc(m.text)}</div>`:(()=>{const tb=recShowHTML(m,d,i),bub=`<div class="msg a${m.err?' e':''}${tb?' abub':''}">${m.err?md(m.text):mdA(m.text)}${m.prop&&!m.propDone?`<div class="row" style="margin:8px 0 2px"><button class="btn bdef new" data-rprop="${i}">Aggiungi alla<br>ricetta</button></div>`:m.prop&&m.propDone?'<p class="hm" style="margin:6px 0 0;font-size:15px">✓ Aggiunto alla ricetta</p>':''}${!m.err&&('speechSynthesis' in window)?ttsHTML(i):''}</div>`;return tb?`<div class="msg a rsumw">${bub}${tb}</div>`:bub})()).join('')}${d.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':''}</div>`}
 function recEditor(r){RD=r?JSON.parse(JSON.stringify(r)):{id:null,nome:'',porzioni:1,items:[],note:'',chat:[]};RD.tmp='n'+Date.now();RD.porzioni=Math.min(99,Math.max(1,Math.round(+RD.porzioni||1)));
-  if(!RD.items){/* ricette vecchie: ingredienti salvati per porzione → quantità dell'intera ricetta */RD.items=(RD.ingredienti||[]).map(i=>{const o={...i};KEYS.forEach(k=>{if(o[k]!=null)o[k]=o[k]*RD.porzioni});return o})}RD.chat=RD.chat||[];RD.busy=false;RD.base=JSON.stringify([RD.nome,RD.porzioni,RD.items,RD.note,RD.chat.length]);
+  if(!RD.items){/* ricette vecchie: ingredienti salvati per porzione → quantità dell'intera ricetta */RD.items=(RD.ingredienti||[]).map(i=>{const o={...i};KEYS.forEach(k=>{if(o[k]!=null)o[k]=o[k]*RD.porzioni});return o})}RD.chat=r?recChatTables(RD):(RD.chat||[]);RD.busy=false;RD.base=JSON.stringify([RD.nome,RD.porzioni,RD.items,RD.note,RD.chat.length]);
   sheet(`<div class="rsh"><h3>${r?'Modifica Ricetta':'Aggiungi Ricetta'}</h3>
     <div class="rtop"><span class="rtw"><input type="text" id="rName" class="rname" placeholder="&nbsp;&nbsp;Nome della ricetta" value="${esc(RD.nome)}"><i class="rcur"></i></span></div></div>
     <div class="rnpanel" id="rNotes" hidden><h4>Note</h4><textarea id="rNoteTa" placeholder="Tempi e modi di cottura, accortezze, conservazione… Puoi scrivere qui o dettare con il microfono qui sotto.">${esc(RD.note||'')}</textarea><p class="hm" id="rNoteSt"></p></div>
@@ -2552,7 +2554,7 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
   const last=d.chat.length-1;if(!d.chat[last].err)autoSpeak('#rChat [data-say="'+last+'"],#rChat [data-say^="'+last+':"]')}
 function recSave(){if(!RD)return;if(!RD.nome.trim()){toastErr('Manca il nome della ricetta');return}if(!RD.items.length){toastErr('Serve inserire almeno un alimento nella lista');return}const d=RD,n=d.porzioni;
   const per=d.items.map(i=>{const o={...i};KEYS.forEach(k=>{if(o[k]!=null)o[k]=o[k]/n});return o});
-  const rec={id:d.id||('r'+Date.now()),nome:d.nome.trim(),porzioni:n,items:d.items,ingredienti:per,note:d.note||'',chat:d.chat.filter(m=>!m.err).slice(-60),ts:Date.now()};
+  const rec={id:d.id||('r'+Date.now()),nome:d.nome.trim(),porzioni:n,items:d.items,ingredienti:per,note:d.note||'',chat:recChatTables(d),ts:Date.now()};
   const i=S.recipes.findIndex(x=>x.id===rec.id);if(i>=0)S.recipes[i]=rec;else S.recipes.push(rec);
   save();RD=null;closeSheet();go('ricette');toast(i>=0?'Ricetta aggiornata':'Ricetta salvata')}
 function foodForm(f){foodSheet(f)}
