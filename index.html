@@ -1240,7 +1240,7 @@ html.lightmode #v-storico details.hday[open] b.ht{color:#1f4d35} /* v403: chiaro
 #v-alimenti details.food:not([open]) summary,#v-ricette details.food:not([open]) summary{grid-template-columns:minmax(0,1fr)!important}
 #v-alimenti details.food[open] summary,#v-ricette details.food[open] summary{grid-template-columns:minmax(0,1fr)!important;row-gap:0!important}
 #v-alimenti details.food[open] summary .kv,#v-ricette details.food[open] summary .kv{flex-direction:row!important;align-items:baseline!important;justify-content:flex-start!important;flex-wrap:wrap;gap:0 6px;text-align:left!important;max-width:none!important;margin:2px 0 14px}
-#v-storico details.hday summary .kv{margin-right:22px}
+#v-storico details.hday summary .kv{margin-right:46px}
 /* v423: titolo fermo all'apertura */
 #v-alimenti details.food[open] summary,#v-ricette details.food[open] summary{grid-template-rows:minmax(42px,auto) auto!important;align-items:center!important}
 #v-alimenti details.food[open] summary .kv,#v-ricette details.food[open] summary .kv{margin:0 0 14px!important;align-self:start}
@@ -1259,7 +1259,7 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-storico details.hday{position:relative}
 #v-storico details.hday:not([open]) .hmore{display:none}
 #v-storico details.hday[open] summary .kv{margin-right:46px}
-.hmore{position:absolute;top:2px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:light-dark(#1f4d35,#fff);box-shadow:none!important}
+.hmore{position:absolute;top:2px;right:6px;width:72px;height:40px;padding-left:32px!important;box-sizing:border-box;border-radius:99px;border:0;background:transparent;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:light-dark(#1f4d35,#fff);box-shadow:none!important}
 .hmore:active,.hmore.pressed{background:light-dark(rgba(31,77,53,.12),rgba(255,255,255,.16))}
 .modal.hmenuw{align-items:flex-start;justify-content:flex-end}
 .hmenu{position:absolute;right:14px;min-width:236px;background:var(--card);border:2px solid light-dark(#2c6a49,#fff);border-radius:26px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -1268,7 +1268,6 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 .hmi i svg{width:24px;height:24px}
 .hmi:active,.hmi.pressed{background:light-dark(rgba(31,77,53,.12),rgba(255,255,255,.14))}
 /* v430: area cliccabile dei tre puntini più larga (verso sinistra, fin quasi a metà strada dalle kcal) e niente selezione sulla pressione lunga */
-.hmore::after{content:'';position:absolute;top:-6px;bottom:-8px;left:-16px;right:-4px}
 #v-storico details.hday summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
@@ -1390,7 +1389,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 430</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 431</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2095,11 +2094,12 @@ function histDel(i){sheet(`<h3>Eliminare questa giornata?</h3><p class="hm">Non 
 /* v430: Storico, pillola chiusa: tenendo premuto 1 secondo il telefono vibra e si apre lo stesso menu dei tre puntini */
 (function(){let t=null,x0=0,y0=0,sup=0;const clr=()=>{if(t){clearTimeout(t);t=null}};
  document.addEventListener('pointerdown',e=>{const sm=e.target.closest&&e.target.closest('#histList details.hday:not([open]) > summary');if(!sm||e.button>0)return;clr();x0=e.clientX;y0=e.clientY;
-  t=setTimeout(()=>{t=null;const ix=+sm.parentElement.dataset.hix;if(!S.history[ix])return;sup=Date.now();try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}histMenu(ix,sm)},1000)},{passive:true});
+  t=setTimeout(()=>{t=null;if(document.querySelector('.hmenuw'))return;const ix=+sm.parentElement.dataset.hix;if(!S.history[ix])return;sup=Date.now();try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}histMenu(ix,sm)},520)},{passive:true});
  document.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)clr()},{passive:true});
  ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,clr,{passive:true,capture:true}));
  document.addEventListener('click',e=>{if(sup&&Date.now()-sup<1500&&e.target.closest&&e.target.closest('#histList summary')){e.preventDefault();e.stopPropagation();sup=0}},true);
- document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#histList summary'))e.preventDefault()});
+ /* Android: la pressione lunga di sistema (quella che fa «tum») lancia l'evento contextmenu: il menu si apre proprio lì */
+ document.addEventListener('contextmenu',e=>{const sm=e.target.closest&&e.target.closest('#histList summary');if(!sm)return;e.preventDefault();const d=sm.parentElement;if(d.open)return;clr();const ix=+d.dataset.hix;if(!S.history[ix])return;sup=Date.now();histMenu(ix,sm)});
 })();
 function renderSet(){
   const s=S.settings;
