@@ -1334,6 +1334,10 @@ details.food .ph figcaption{order:-1;font-size:16px;font-weight:400;line-height:
 .hmclose .hmi i svg path{stroke:light-dark(#fff,#111112)}
 .hmclose .hmi span{white-space:normal!important;font-size:18px!important;line-height:1.25}
 .hmclose .hmi{height:auto!important;min-height:60px;padding:8px 12px!important}
+/* v460: tre puntini nella barra del pasto (verde #2f8f5c) al posto della X */
+.mbar #mealMore{width:56px;height:40px;min-height:40px;padding:0!important;margin-right:-6px;border-radius:99px;background:transparent!important;background-image:none!important;box-shadow:none!important;display:grid;place-items:center;color:#2f8f5c!important}
+.mbar #mealMore svg{width:28px;height:28px}
+.mbar #mealMore:active,.mbar #mealMore.pressed{background:rgba(255,255,255,.14)!important;transform:none}
 </style>
 </head>
 <body>
@@ -1454,7 +1458,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 459</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 460</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2067,7 +2071,7 @@ function renderMeal(){
     $('#mealChat').innerHTML='';return}
   const m0=ensureMeal(ui.meal),isStarted=m0.items.length||m0.chat.length;
   const bar=$('#mealBar');bar.hidden=false;
-  bar.innerHTML=`<div><b class="mbw"><span class="mbc">${mealName(ui.meal)}${m0.ora?`<small>ore ${esc(m0.ora)}</small>`:''}</span><span class="mk">${f0(sum(m0.items).kcal)} kcal</span></b></div><button class="mbtn" id="mealDel" aria-label="Elimina ${isSnack(ui.meal)?'spuntino':mealName(ui.meal).toLowerCase()}">×</button>`;
+  bar.innerHTML=`<div><b class="mbw"><span class="mbc">${mealName(ui.meal)}${m0.ora?`<small>ore ${esc(m0.ora)}</small>`:''}</span><span class="mk">${f0(sum(m0.items).kcal)} kcal</span></b></div><button class="mbtn" id="mealMore" aria-label="Altre azioni">${DOTS_SVG}</button>`;
   if(!isStarted){
     $('#mealItems').innerHTML=`<div class="empty">Scrivi, detta o fotografa cosa hai mangiato a <b>${mealName(ui.meal).toLowerCase()}</b>: il conteggio si aggiorna da solo, e se correggi qualcosa in chat vale sempre l'ultima versione.</div>`;
     $('#mealChat').innerHTML=ui.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':'';return}
@@ -2176,6 +2180,19 @@ function itemMenu(btn,A,items,near){if(document.querySelector('.modal.hmenuw'))r
     else if(a==='share')A.share();
     else if(a==='copy'){navigator.clipboard.writeText(A.text()).then(()=>toast(A.copied)).catch(()=>toast('Impossibile copiare il testo'))}
     else if(A[a])A[a]()}}
+/* v460: barra del pasto, tre puntini → menu (Guida, Condividi, Copia, Rimuovi) */
+function mealDelAsk(){const k=ui.meal,sn=isSnack(k),nm=mealName(k),dopo=sn&&S.day.order.filter(isSnack).some(x=>snackN(x)>snackN(k));
+    const art=sn?'lo ':k==='pranzo'?'il ':'la ';
+    sheet(`<h3>Eliminare ${art}${sn?nm:nm.toLowerCase()}?</h3><p class="hm">${sn?'Lo spuntino':'Il pasto'}, i suoi alimenti e la sua chat verranno eliminati.${dopo?' Gli spuntini successivi vengono rinumerati.':''}<br>Potrai riaggiungerne uno nuovo con il tasto <b>+</b></p><div class="row between"><button class="btn ghost dg" id="noSheet">Annulla</button><button class="btn bad dg" id="okMealDel">Elimina</button></div>`);
+    $('#okMealDel').onclick=()=>{deleteMeal(k);save();closeSheet();render();toast(nm+(k==='colazione'||k==='cena'?' eliminata':' eliminato'))}}
+function mealText(k){const m=S.day.meals[k];if(!m)return'';const it=m.items,t=sum(it),L=[`🍽️ *${mealName(k)}*${m.ora?' (ore '+m.ora+')':''}`,`*${f0(t.kcal)} kcal*`,'',...mlines(t).split('<br>'),''];
+  it.forEach(i=>L.push(`• ${i.nome}${i.quantita?' '+i.quantita:''} – ${f0(i.kcal)} kcal`));L.push('','— Condiviso da Kcal');return L.join('\n')}
+async function mealShare(k){const text=mealText(k);
+  const copy=async m=>{try{await navigator.clipboard.writeText(text);toast(m)}catch(e){toast('Impossibile copiare il testo')}};
+  if(navigator.share){try{await navigator.share({title:mealName(k),text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo del pasto copiato');return}}}
+  copy('Testo del pasto copiato: incollalo dove vuoi')}
+function mealMenu(btn){const k=ui.meal;if(!k)return;
+  itemMenu(btn,{share:()=>mealShare(k),text:()=>mealText(k),copied:'Testo del pasto copiato',del:()=>mealDelAsk()},[['info','Guida'],['share','Condividi'],['copy','Copia'],['del','Rimuovi']])}
 function histMenu(ix,btn){const h=S.history[ix];if(!h)return;
   itemMenu(btn,{share:()=>histShare(h),text:()=>histText(h),copied:'Testo della giornata copiato',edit:()=>histEdit(ix),del:()=>histDel(ix)})}
 
@@ -2267,10 +2284,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.hmenu!==undefined){histMenu(+b.dataset.hmenu,b);return}
   if(b.dataset.fmenu){foodMenu(b.dataset.fmenu,b);return}
   if(b.dataset.rmenu){recMenu(b.dataset.rmenu,b);return}
-  if(b.id==='mealDel'&&ui.meal){const k=ui.meal,sn=isSnack(k),nm=mealName(k),dopo=sn&&S.day.order.filter(isSnack).some(x=>snackN(x)>snackN(k));
-    const art=sn?'lo ':k==='pranzo'?'il ':'la ';
-    sheet(`<h3>Eliminare ${art}${sn?nm:nm.toLowerCase()}?</h3><p class="hm">${sn?'Lo spuntino':'Il pasto'}, i suoi alimenti e la sua chat verranno eliminati.${dopo?' Gli spuntini successivi vengono rinumerati.':''}<br>Potrai riaggiungerne uno nuovo con il tasto <b>+</b></p><div class="row between"><button class="btn ghost dg" id="noSheet">Annulla</button><button class="btn bad dg" id="okMealDel">Elimina</button></div>`);
-    $('#okMealDel').onclick=()=>{deleteMeal(k);save();closeSheet();render();toast(nm+(k==='colazione'||k==='cena'?' eliminata':' eliminato'))};return}
+  if(b.id==='mealMore'&&ui.meal){mealMenu(b);return}
   if(b.id==='noSheet'){closeSheet();return}
   if(b.id==='impRec'){return importRecipes()}
   if(b.id==='addRec'){/* v278: come Aggiungi Alimento, si apre toccando il + e la scritta fino a «Agg» */
