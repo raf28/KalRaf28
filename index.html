@@ -1460,7 +1460,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 462</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 463</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1591,6 +1591,8 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 function normalize(){
   if(!S||typeof S!=='object'||!S.day)S=defaults();
+  /* v463: le giornate già archiviate perdono la chat dei pasti */
+  try{(S.history||[]).forEach(h=>{if(h&&h.full)Object.keys(h.full).forEach(k=>{if(h.full[k]&&h.full[k].chat&&h.full[k].chat.length)h.full[k].chat=[]})})}catch(e){}
   S.settings=Object.assign(defaults().settings,S.settings||{});
   /* v257: AUTO non sta più nelle impostazioni sincronizzate; il vecchio valore passa una sola volta al salvataggio locale */
   if('autoRead' in S.settings){try{if(localStorage.getItem('kalraf28_autoread')===null)localStorage.setItem('kalraf28_autoread',S.settings.autoRead?'1':'0')}catch(e){}delete S.settings.autoRead}
@@ -2009,7 +2011,7 @@ function render(){applyTheme();requestAnimationFrame(alimSticky);requestAnimatio
   if(chatView)requestAnimationFrame(()=>{const m=$('#main');if(ui.toTop){ui.toTop=false;m.scrollTop=0}else m.scrollTop=m.scrollHeight});
 }
 function histDay(i){const h=S.history[i];if(!h)return null;const meals={};
-  if(h.full)Object.keys(h.full).forEach(k=>{meals[k]={items:h.full[k].items||[],chat:h.full[k].chat||[],closed:h.full[k].closed,ora:h.full[k].ora,data:h.full[k].data}});
+  if(h.full)Object.keys(h.full).forEach(k=>{meals[k]={items:h.full[k].items||[],chat:[],closed:h.full[k].closed,ora:h.full[k].ora,data:h.full[k].data}});
   else Object.keys(h.meals||{}).forEach(k=>{meals[k==='spuntino'?'spuntino1':k]={items:h.meals[k]||[],chat:[]}});
   return{start:h.start,end:h.end,meals,order:h.order,target:h.target,margin:h.margin}}
 function viewDay(){return ui.dv===null?S.day:histDay(ui.dv)}
@@ -2047,8 +2049,10 @@ function renderHistDay(){
   $('#mealItems').innerHTML=mealBoxHTML(m.items,mealName(ui.hmeal),false,'box',m.ora,m.data);
   $('#mealChat').innerHTML=m.chat.map(msgHtml).join('');
 }
+/* v463: una giornata archiviata non conserva la chat dei pasti (resta solo la tabella finale) */
+const noChat=m=>{const c=JSON.parse(JSON.stringify(m));Object.keys(c).forEach(k=>{if(c[k])c[k].chat=[]});return c};
 function packDay(d){const meals={};orderKeys(Object.keys(d.meals)).forEach(k=>{if(d.meals[k].items.length)meals[k]=d.meals[k].items});
-  return{id:d.id,start:d.start,end:d.end||new Date().toISOString(),meals,tot:sum(dayItems(d)),target:d.target||S.settings.target,margin:d.margin??S.settings.margin,order:(d.order||[]).slice(),full:JSON.parse(JSON.stringify(d.meals))}}
+  return{id:d.id,start:d.start,end:d.end||new Date().toISOString(),meals,tot:sum(dayItems(d)),target:d.target||S.settings.target,margin:d.margin??S.settings.margin,order:(d.order||[]).slice(),full:noChat(d.meals)}}
 function reopenDay(){
   const i=ui.dv,h=S.history[i];if(!h||S.parked)return;
   const D=histDay(i);S.parked=S.day;S.editPos=i;
@@ -2716,7 +2720,7 @@ $('#closeDay').onclick=()=>{if(S.parked){finishEdit();return}
   try{if(window.CloseWatcher){cw=new CloseWatcher();cw.onclose=()=>{cw=null;o.remove()}}}catch(e){}
   o.onclick=e=>{if(e.target===o){close();return}if(!e.target.closest('[data-ok]'))return;close();
     const meals={};orderKeys(Object.keys(S.day.meals)).forEach(k=>{if(S.day.meals[k].items.length)meals[k]=S.day.meals[k].items});
-    if(dayItems(S.day).length)S.history.unshift({id:S.day.id,start:S.day.start,end:new Date().toISOString(),meals,tot:t,target,margin,order:S.day.order.slice(),full:JSON.parse(JSON.stringify(S.day.meals))});
+    if(dayItems(S.day).length)S.history.unshift({id:S.day.id,start:S.day.start,end:new Date().toISOString(),meals,tot:t,target,margin,order:S.day.order.slice(),full:noChat(S.day.meals)});
     if(S.history.length>400)S.history.length=400;prune();
     S.day=newDay();ui.meal=null;ui.dv=null;gdWant('full');save();render();toast('Nuova giornata aperta')}
 };
