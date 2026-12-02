@@ -843,7 +843,7 @@ html:not(.lightmode) #v-ricette details.food[open] summary,html:not(.lightmode) 
 .hstat{margin-top:10px}
 /* v469: etichetta dello Storico aperto senza pillola di sfondo, colori uguali ai pallini (--ok, --warn, --bad) */
 .hleft{display:inline-block;font-size:15px;font-weight:600;padding:0}
-.hleft.ok{color:var(--ok)}.hleft.warn{color:var(--warn)}.hleft.bad{color:var(--bad)}
+.hleft.ok{color:light-dark(var(--ok),#4cc184)}/* v470: in scuro lo stesso verde di «RIEPILOGO» */.hleft.warn{color:var(--warn)}.hleft.bad{color:var(--bad)}
 
 /* v225: "Applica e torna al Diario" con la stessa forma a pillola e lo stesso verde dei tasti delle Impostazioni (misura e scritta invariate; il 3D è già dalla v187) */
 #apply{border-radius:99px;border:0;background-color:var(--brand)!important;color:#fff;font-weight:400}
@@ -1461,7 +1461,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 469</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 470</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
