@@ -1267,7 +1267,7 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 .hmore{position:absolute;top:2px;right:6px;width:56px;height:40px;padding-left:16px!important;box-sizing:border-box;border-radius:99px;border:0;background:transparent;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:light-dark(#1f4d35,#fff);box-shadow:none!important}
 .hmore:active,.hmore.pressed{background:light-dark(rgba(31,77,53,.12),rgba(255,255,255,.16))}
 .modal.hmenuw{align-items:flex-start;justify-content:flex-end;z-index:60}
-.hmenu{position:absolute;right:14px;min-width:236px;background:var(--card);border:2px solid light-dark(#2c6a49,#fff);border-radius:26px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.hmenu{position:absolute;right:14px;min-width:236px;background:var(--card);border:2px solid light-dark(transparent,#fff);border-radius:26px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}/* v480: bordo verde tolto in chiaro da tutti i menu */
 .hmi{display:flex;align-items:center;gap:16px;width:100%;height:54px;padding:0 18px;border:0;border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:left;box-shadow:none!important}
 .hmi i{display:flex;width:24px;height:24px;color:light-dark(#1f4d35,#fff)}
 .hmi i svg{width:24px;height:24px}
@@ -1304,7 +1304,7 @@ details.food .ph figure{display:flex;flex-direction:column;align-items:center;ga
 details.food .ph figcaption{order:-1;font-size:16px;font-weight:400;line-height:1.2;min-height:0;margin:0;color:var(--ink)}
 /* v453: menu «Aggiungi Pasto» (finestrella con icone sopra il +) */
 .modal.hmadd{align-items:flex-end;justify-content:flex-start;z-index:60}
-.hmadd .hmenu{border-color:light-dark(transparent,#fff);right:auto;left:50%;transform:translateX(-50%);min-width:0;width:264px;padding:8px 8px 10px}/* v476: finestra più stretta e centrata */
+.hmadd .hmenu{right:auto;left:50%;transform:translateX(-50%);min-width:0;width:264px;padding:8px 8px 10px}/* v476: finestra più stretta e centrata */
 .hmadd .hmt{text-align:center;font-size:19px;font-weight:700;color:var(--ink);padding:10px 18px 12px;margin:0 2px 6px;border-bottom:1px solid light-dark(rgba(44,106,73,.35),rgba(255,255,255,.28))}
 .hmadd .hmi{height:56px;gap:14px;color:#2f8f5c;justify-content:flex-start;padding-left:46px}
 .hmadd .hmi i{width:32px;height:32px;color:inherit}
@@ -1461,7 +1461,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 479</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 480</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -1711,9 +1711,9 @@ Le Tabelle Compaiono in chat, sempre aggiornate.</p>
 – <b>Condividi Ricetta</b> la mandi come testo (WhatsApp, Gmail, Keep…);<br>
 – <b>1 Porzione in Alimento</b> salva una porzione (con relative kcal e Macro) nella opportuna sezione. Così può essere usata nel Diario.</p>
 <h4>Storico</h4><p class="hm">Le giornate chiuse, il pallino dice com'è andata:</p>
-<p class="hm"><span class="dot" style="background:var(--ok)"></span>entro l'obiettivo</p>
-<p class="hm"><span class="dot" style="background:var(--warn)"></span>nel margine bonus</p>
-<p class="hm"><span class="dot" style="background:var(--bad)"></span>oltre il bonus</p>
+<p class="hm"><span class="dot" style="background:var(--ok)"></span>Obiettivo</p>
+<p class="hm"><span class="dot" style="background:var(--warn)"></span>Margine Bonus</p>
+<p class="hm"><span class="dot" style="background:var(--bad)"></span>Surplus</p>
 <p class="hm">Una giornata chiusa si può ancora modificare:<br>aprila nello Storico e tocca <b>Modifica</b>,<br>oppure nel Diario, in alto a sinistra accanto alla data, tocca la freccia <span class="iplus">‹</span> per tornare alla giornata che vuoi e poi tocca <b>Modifica giornata</b>.<br>Alla fine tocca <b>Salva</b>.</p>
 <p class="hm">Con le frecce <span class="iplus">‹</span> e <span class="iplus">›</span> accanto alla data puoi andare indietro e avanti tra le giornate.</p>
 <h4>Impostazioni</h4><p class="hm">– Obiettivo kcal giornaliero e margine bonus<br>
