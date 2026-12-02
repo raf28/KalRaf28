@@ -839,7 +839,7 @@ html.lightmode #v-alimenti details.food[open] summary,html.lightmode #v-alimenti
 html.lightmode #v-ricette details.food[open] summary,html.lightmode #v-ricette details.food[open] summary .nm,html.lightmode #v-ricette details.food[open] summary .kv,html.lightmode #v-ricette details.food[open] summary .kv small{color:#1f4d35}
 html:not(.lightmode) #v-alimenti details.food[open] summary,html:not(.lightmode) #v-alimenti details.food[open] summary .nm,html:not(.lightmode) #v-alimenti details.food[open] summary .kv,html:not(.lightmode) #v-alimenti details.food[open] summary .kv small,html:not(.lightmode) #v-storico details.hday[open] summary,html:not(.lightmode) #v-storico details.hday[open] summary .kv,html:not(.lightmode) #v-storico details.hday[open] summary .kv small{color:#fff}
 html:not(.lightmode) #v-ricette details.food[open] summary,html:not(.lightmode) #v-ricette details.food[open] summary .nm,html:not(.lightmode) #v-ricette details.food[open] summary .kv,html:not(.lightmode) #v-ricette details.food[open] summary .kv small{color:#fff}
-/* v221: nello Storico aperto, sotto la data, l'etichetta come nel Diario: Restano / Bonus di / Oltre di */
+/* v221: nello Storico aperto, sotto la data, l'etichetta come nel Diario: Restano / Bonus di / Surplus */
 .hstat{margin-top:10px}
 .hleft{display:inline-block;font-size:15px;font-weight:600;padding:4px 12px;border-radius:99px;background:#3e6651;color:#fff} /* v223: stesso verde della pillolina del Diario */
 .hleft.ok{color:#fff}.hleft.warn{color:var(--warn)}.hleft.bad{color:#ff7a62}
@@ -1460,7 +1460,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 464</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 465</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2023,7 +2023,7 @@ function renderHead(){
   const scale=Math.max(max*1.12,t.kcal*1.02);
   const st=t.kcal<=target?'ok':t.kcal<=max?'warn':'bad';
   $('#kNow').textContent=f0(t.kcal);$('#kTarget').textContent=f0(target);
-  $('#kLeft').textContent=st==='ok'?`Restano ${f0(target-t.kcal)} kcal`:st==='warn'?`Bonus di ${f0(t.kcal-target)} kcal`:`Oltre di ${f0(t.kcal-max)} kcal`;$('#kLeft').className='left'+(st==='warn'?' warn':st==='ok'?'':' bad');
+  $('#kLeft').textContent=st==='ok'?`Restano ${f0(target-t.kcal)} kcal`:st==='warn'?`Bonus di ${f0(t.kcal-target)} kcal`:`Surplus ${f0(t.kcal-max)} kcal`;$('#kLeft').className='left'+(st==='warn'?' warn':st==='ok'?'':' bad');
   const fill=$('#bFill');fill.style.width=Math.min(100,t.kcal/scale*100)+'%';fill.style.background=`var(--${st})`;
   $('#bZone').style.left=target/scale*100+'%';$('#bZone').style.width=margin/scale*100+'%';
   $('#bMk').style.left=target/scale*100+'%';
@@ -2137,7 +2137,7 @@ function renderHist(){fdKill();
   $('#histList').innerHTML=S.history.length?S.history.map((h,ix)=>{const t=h.tot,max=h.target+h.margin,st=t.kcal<=h.target?'ok':t.kcal<=max?'warn':'bad';const d=new Date(h.start);
     return`<details class="card hday" data-hix="${ix}"><summary><span class="nm"><span class="dot" style="background:var(--${st})"></span>${(s=>s.charAt(0).toUpperCase()+s.slice(1))(d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>su ${f0(h.target)}</small></span></summary>
     <button class="hmore" data-hmenu="${ix}" aria-label="Altre azioni">${DOTS_SVG}</button>
-    <div class="hstat"><span class="hleft ${st==='ok'?'ok':st==='warn'?'warn':'bad'}">${st==='ok'?`Restano ${f0(h.target-t.kcal)} kcal`:st==='warn'?`Bonus di ${f0(t.kcal-h.target)} kcal`:`Oltre di ${f0(t.kcal-max)} kcal`}</span></div>
+    <div class="hstat"><span class="hleft ${st==='ok'?'ok':st==='warn'?'warn':'bad'}">${st==='ok'?`Restano ${f0(h.target-t.kcal)} kcal`:st==='warn'?`Bonus di ${f0(t.kcal-h.target)} kcal`:`Surplus ${f0(t.kcal-max)} kcal`}</span></div>
     <div style="margin-top:12px"><b class="ht">Riepilogo:</b> <b class="hm">${f0(t.kcal)} kcal</b></div>
     <div class="hm hmac" style="margin-top:8px">${mlines(t)}</div>
     <div class="hm" style="margin-top:12px">Aperta: ${fdt(h.start)}${h.end?`<br>Chiusa: ${fdt(h.end)}`:''}</div>
