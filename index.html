@@ -1460,7 +1460,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 463</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 464</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2198,7 +2198,9 @@ async function mealShare(k){const text=mealText(k);
   if(navigator.share){try{await navigator.share({title:mealName(k),text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo del pasto copiato');return}}}
   copy('Testo del pasto copiato: incollalo dove vuoi')}
 function mealMenu(btn){const k=ui.meal;if(!k)return;
-  itemMenu(btn,{share:()=>mealShare(k),text:()=>mealText(k),copied:'Testo del pasto copiato',del:()=>mealDelAsk()},[['info','Guida'],['share','Condividi'],['copy','Copia'],['del','Rimuovi']])}
+  /* v464: Condividi e Copia attivi solo se il pasto ha almeno un alimento */
+  const vuoto=!(S.day.meals[k]&&S.day.meals[k].items&&S.day.meals[k].items.length);
+  itemMenu(btn,{share:()=>mealShare(k),text:()=>mealText(k),copied:'Testo del pasto copiato',del:()=>mealDelAsk(),disMsg:'Aggiungi almeno un alimento al pasto'},[['info','Guida'],['share','Condividi',vuoto],['copy','Copia',vuoto],['del','Rimuovi']])}
 function histMenu(ix,btn){const h=S.history[ix];if(!h)return;
   itemMenu(btn,{share:()=>histShare(h),text:()=>histText(h),copied:'Testo della giornata copiato',edit:()=>histEdit(ix),del:()=>histDel(ix)})}
 
