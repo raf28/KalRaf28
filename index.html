@@ -1324,6 +1324,16 @@ details.food .ph figcaption{order:-1;font-size:16px;font-weight:400;line-height:
 .hmclose .hmi i svg{width:40px;height:40px}
 .hmclose .hmi span{font-size:19px;white-space:nowrap;font-weight:700;flex:1}
 .hmclose .ar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2f8f5c;vertical-align:-6px;margin:-5px 2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.28)}
+.hmclose .hmp{margin-left:12px;margin-right:10px;font-size:16px}
+.hmclose .hmp1{margin-bottom:26px}
+.hmclose .hmi{color:light-dark(#2f8f5c,#4cc184)!important;min-height:56px!important}
+.hmclose .hmi span{white-space:nowrap!important}
+.hmclose .hmt{padding-left:12px}
+.hmclose .hmi i{width:28px!important;height:28px!important}
+.hmclose .hmi i svg{width:28px!important;height:28px!important}
+.hmclose .hmi i svg path{stroke:light-dark(#fff,#111112)}
+.hmclose .hmi span{white-space:normal!important;font-size:18px!important;line-height:1.25}
+.hmclose .hmi{height:auto!important;min-height:60px;padding:8px 12px!important}
 </style>
 </head>
 <body>
@@ -1444,7 +1454,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 458</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 459</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2681,9 +2691,9 @@ $('#recQ').addEventListener('input',renderRecipes);
 $('#closeDay').onclick=()=>{if(S.parked){finishEdit();return}
   if(document.querySelector('.modal.hmenuw'))return;
   const t=sum(dayItems(S.day)),{target,margin}=S.settings;
-  const ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.600 12.600l3 3 5.800-6.200"/></svg>';
+  const ICO_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.4l3.3 3.3L17 8.6" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const o=document.createElement('div');o.className='modal cfm hmenuw hmclose';
-  o.innerHTML=`<div class="hmenu" role="menu"><div class="hmt">Nuova Giornata Alimentare</div><p class="hmp">La Giornata Alimentare attuale verrà Chiusa, conservata nello Storico e se ne aprirà una nuova.</p><p class="hmp">Potrai consultarla e modificarla tornando indietro con la freccia <span class="ar" role="img" aria-label="indietro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></span> accanto alla data.</p><button class="hmi" role="menuitem" data-ok><i>${ICO_OK}</i><span>Sì, Chiudi la Giornata</span></button></div>`;
+  o.innerHTML=`<div class="hmenu" role="menu"><div class="hmt">Nuova Giornata Alimentare</div><p class="hmp hmp1">La Giornata Alimentare attuale verrà Chiusa,<br>e conservata nello Storico.</p><p class="hmp">Potrai consultarla e modificarla tornando indietro con la freccia <span class="ar" role="img" aria-label="indietro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></span> accanto alla data.</p><button class="hmi" role="menuitem" data-ok><i>${ICO_OK}</i><span>Sì, Crea una Nuova Giornata</span></button></div>`;
   document.body.appendChild(o);
   const m=o.firstChild,r=$('#closeDay').getBoundingClientRect();m.style.top=(r.bottom+8)+'px';
   let cw=null;const close=()=>{if(cw){const x=cw;cw=null;try{x.destroy()}catch(e){}}o.remove()};
