@@ -1312,6 +1312,9 @@ details.food .ph figcaption{order:-1;font-size:16px;font-weight:400;line-height:
 .hmadd .hmi.done i,.hmadd .hmi.done span{opacity:.42}
 .hmadd .hmi .ck{flex:none;width:26px;height:26px;border-radius:50%;background:light-dark(#1f4d35,#4cc184);color:light-dark(#fff,#111112);display:grid;place-items:center}
 .hmadd .hmi .ck svg{width:16px;height:16px}
+/* v455: «Elimina pasto» = la X piccola delle voci degli alimenti (24 px, verde #2f8f5c, stesso 3D) */
+.mbar #mealDel{width:24px!important;height:24px!important;min-height:24px!important;padding:0 0 2px!important;font-size:20px!important;font-weight:400!important;line-height:1!important;color:#fff!important;background:#2f8f5c!important;background-image:linear-gradient(to bottom,rgba(255,255,255,.25),rgba(255,255,255,0) 55%,rgba(0,0,0,.14))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1.5px 0 rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.3)!important;margin-right:6px}
+.mbar #mealDel:active,.mbar #mealDel.pressed{box-shadow:inset 0 2px 3px rgba(0,0,0,.3)!important;transform:translateY(1px)}
 </style>
 </head>
 <body>
@@ -1432,7 +1435,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 454</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 455</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2045,7 +2048,7 @@ function renderMeal(){
     $('#mealChat').innerHTML='';return}
   const m0=ensureMeal(ui.meal),isStarted=m0.items.length||m0.chat.length;
   const bar=$('#mealBar');bar.hidden=false;
-  bar.innerHTML=`<div><b class="mbw"><span class="mbc">${mealName(ui.meal)}${m0.ora?`<small>ore ${esc(m0.ora)}</small>`:''}</span><span class="mk">${f0(sum(m0.items).kcal)} kcal</span></b></div><button class="mbtn" id="mealDel" aria-label="Elimina ${isSnack(ui.meal)?'spuntino':mealName(ui.meal).toLowerCase()}"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><g transform="rotate(-9 12 5.6)"><rect x="3.2" y="4.2" width="17.6" height="3" rx="1.5"/><rect x="9" y="1.9" width="6" height="3.2" rx="1.3"/></g><path fill-rule="evenodd" d="M5.4 9.4h13.2l-1.2 10.3c-.12 1.05-1 1.8-2 1.8H8.6c-1 0-1.88-.75-2-1.8z M9.2 12.3a.75.75 0 0 1 1.5 0v5.8a.75.75 0 0 1-1.5 0z M11.25 12.3a.75.75 0 0 1 1.5 0v5.8a.75.75 0 0 1-1.5 0z M13.3 12.3a.75.75 0 0 1 1.5 0v5.8a.75.75 0 0 1-1.5 0z"/></svg></button>`;
+  bar.innerHTML=`<div><b class="mbw"><span class="mbc">${mealName(ui.meal)}${m0.ora?`<small>ore ${esc(m0.ora)}</small>`:''}</span><span class="mk">${f0(sum(m0.items).kcal)} kcal</span></b></div><button class="mbtn" id="mealDel" aria-label="Elimina ${isSnack(ui.meal)?'spuntino':mealName(ui.meal).toLowerCase()}">×</button>`;
   if(!isStarted){
     $('#mealItems').innerHTML=`<div class="empty">Scrivi, detta o fotografa cosa hai mangiato a <b>${mealName(ui.meal).toLowerCase()}</b>: il conteggio si aggiorna da solo, e se correggi qualcosa in chat vale sempre l'ultima versione.</div>`;
     $('#mealChat').innerHTML=ui.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':'';return}
