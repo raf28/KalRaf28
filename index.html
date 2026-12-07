@@ -1279,6 +1279,10 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-alimenti details.food:not([open]) .hmore{display:none}
 #v-alimenti details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #v-alimenti details.food summary .nm{padding-right:40px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
+/* v481: Alimenti, bollino «Ricette» sugli alimenti nati da una ricetta (stessa icona e scritta della voce Ricette della barra in basso non selezionata); a destra, fermo da chiusa e da aperta, staccato dai tre puntini */
+#v-alimenti details.food .rbadge{position:absolute;top:3px;right:62px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.15;color:light-dark(#4a5a4f,#fff);pointer-events:none}
+#v-alimenti details.food .rbadge svg{width:26px;height:26px;stroke-width:2.4}
+#v-alimenti details.food.fric summary .nm{padding-right:104px}
 /* v442: voce disattivata nel menu */
 .hmenu .hmi.dis{opacity:.42}
 /* v441: blocco «1 porzione» della ricetta aperta: spazio sopra raddoppiato (10→20 px) e tre puntini a fianco */
@@ -1461,7 +1465,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 480</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 481</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2067,6 +2071,8 @@ function finishEdit(){
 }
 $('#dPrev').onclick=()=>{if(S.parked)return;ui.dv=ui.dv===null?0:Math.min(S.history.length-1,ui.dv+1);ui.hmeal=null;ui.toTop=true;render();$('#main').scrollTop=0};
 $('#dNext').onclick=()=>{if(S.parked){finishEdit();return}ui.dv=ui.dv>0?ui.dv-1:null;ui.hmeal=null;ui.toTop=true;render();$('#main').scrollTop=0};
+/* v481: messaggio del pasto vuoto: «a Pranzo / a Cena / a Colazione», «come Spuntino N» (iniziali maiuscole); tolta la frase sull'ultima versione */
+const mealEmpty=()=>{const n=mealName(ui.meal),sp=/^spuntino/i.test(ui.meal);return `<div class="empty">Scrivi, detta o fotografa cosa hai mangiato ${sp?'come':'a'} <b>${esc(n)}</b>: il conteggio si aggiorna da solo.</div>`};
 function renderMeal(){
   $('#mealBar').classList.remove('histbar');
   const order=S.day.order;if(ui.meal&&!order.includes(ui.meal))ui.meal=null;
@@ -2080,12 +2086,12 @@ function renderMeal(){
   const bar=$('#mealBar');bar.hidden=false;
   bar.innerHTML=`<div><b class="mbw"><span class="mbc">${mealName(ui.meal)}${m0.ora?`<small>ore ${esc(m0.ora)}</small>`:''}</span><span class="mk">${f0(sum(m0.items).kcal)} kcal</span></b></div><button class="mbtn" id="mealMore" aria-label="Altre azioni">${DOTS_SVG}</button>`;
   if(!isStarted){
-    $('#mealItems').innerHTML=`<div class="empty">Scrivi, detta o fotografa cosa hai mangiato a <b>${mealName(ui.meal).toLowerCase()}</b>: il conteggio si aggiorna da solo, e se correggi qualcosa in chat vale sempre l'ultima versione.</div>`;
+    $('#mealItems').innerHTML=mealEmpty();
     $('#mealChat').innerHTML=ui.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':'';return}
   const m=S.day.meals[ui.meal],t=sum(m.items);
   ui.box={items:m.items,name:mealName(ui.meal),edit:true,ora:m.ora,data:m.data};
   $('#mealItems').innerHTML=(m.items.length?mealBoxHTML(m.items,mealName(ui.meal),true,'box',m.ora,m.data)
-    :`<div class="empty">Ancora niente. Scrivi cosa hai mangiato o allega una foto: il conteggio si aggiorna da solo, e se correggi qualcosa in chat vale sempre l'ultima versione.</div>`);
+    :mealEmpty());
   $('#mealChat').innerHTML=m.chat.map(msgHtml).join('')+(ui.busy?'<div class="typing">Sto calcolando<i></i><i></i><i></i></div>':'');
 }
 function foodLink(i){const f=i.fonte==='alimenti'&&i.alimento_id&&S.foods.find(x=>x.id===i.alimento_id);return f?`<button class="flink" data-foodinfo="${esc(f.id)}">${esc(i.nome)}<span aria-hidden="true">ⓘ</span></button>`:esc(i.nome)}
@@ -2225,7 +2231,7 @@ async function foodShare(f){const text=foodText(f);
   if(navigator.share){try{await navigator.share({title:f.nome,text});return}catch(e){if(e&&e.name==='AbortError'){copy('Testo dell\'alimento copiato');return}}}
   copy('Testo dell\'alimento copiato: incollalo dove vuoi')}
 function foodDel(id){const f=S.foods.find(x=>x.id===id);sheet(`<h3>Eliminare «${esc(f?f.nome:'')}»?</h3><p class="hm">Verranno eliminate anche le sue foto. Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelF">Elimina</button></div>`);$('#okDelF').onclick=async()=>{if(f)for(const k of Object.values(f.foto||{}))await IDB.del(k);S.foods=S.foods.filter(x=>x.id!==id);save();closeSheet();render();toast('Alimento eliminato')}}
-function recDel(id){const r=S.recipes.find(x=>x.id===id);sheet(`<h3>Eliminare «${esc(r?r.nome:'')}»?</h3><p class="hm">La ricetta verrà eliminata. Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelR">Elimina</button></div>`);$('#okDelR').onclick=()=>{S.recipes=S.recipes.filter(x=>x.id!==id);save();closeSheet();render();toast('Ricetta eliminata')}}
+function recDel(id){const r=S.recipes.find(x=>x.id===id);sheet(`<h3>Eliminare «${esc(r?r.nome:'')}»?</h3><p class="hm">La ricetta verrà eliminata. Non si può annullare.</p><div class="row between"><button class="btn ghost std2" id="noSheet">Annulla</button><button class="btn bad std2" id="okDelR">Elimina</button></div>`);$('#okDelR').onclick=()=>{S.recipes=S.recipes.filter(x=>x.id!==id);S.foods.forEach(f=>{if(f.ricettaId===id)delete f.ricettaId});/* v481 */save();closeSheet();render();toast('Ricetta eliminata')}}
 /* v440: Ricette, stesso menu a tre puntini di Alimenti e Storico */
 function recMenu(id,btn){const r=S.recipes.find(x=>x.id===id);if(!r)return;
   /* v442: «Porzione in Alimenti» (prima il tondo +A): salva una porzione negli Alimenti; grigia se esiste già un alimento con lo stesso nome */
@@ -2385,7 +2391,8 @@ function renderFoods(){fdKill();
   if(!list.length){$('#foodList').innerHTML='<div class="empty">Nessun alimento trovato.</div>';return}
   let h='',cur='';
   list.forEach(f=>{const L=letterOf(f.nome);if(L!==cur){cur=L;h+=`<div class="letter">${L}</div>`}
-    h+=`<details class="card food" data-fid="${esc(f.id)}"><summary><span class="nm">${esc(f.nome)}</span><span class="kv"><b>${fval(f.kcal,'kcal')}</b><small>per ${esc(f.riferimento||'100 g')}</small></span></summary>
+    const rl=f.ricettaId&&S.recipes.some(r=>r.id===f.ricettaId);/* v481 */
+    h+=`<details class="card food${rl?' fric':''}" data-fid="${esc(f.id)}"><summary><span class="nm">${esc(f.nome)}</span>${rl?`<span class="rbadge" aria-label="Da una ricetta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h6"/></svg>Ricette</span>`:''}<span class="kv"><b>${fval(f.kcal,'kcal')}</b><small>per ${esc(f.riferimento||'100 g')}</small></span></summary>
     <button class="hmore" data-fmenu="${esc(f.id)}" aria-label="Altre azioni">${DOTS_SVG}</button>
     <table class="vt"><tbody><tr><td>Riferimento</td><td>${esc(f.riferimento||'100 g')}</td></tr>${FKEYS.map(([k,l,u])=>`<tr class="${l.startsWith('di cui')?'sub':''}"><td>${l}</td><td>${fval(f[k],u,k)}</td></tr>`).join('')}</tbody></table>
     ${f.note?`<p style="margin:10px 0 0"><b>Note:</b> ${esc(f.note)}</p>`:''}${macroNote(f)?`<p class="hm" style="margin:8px 0 0">${esc(macroNote(f))}</p>`:''}
@@ -2537,9 +2544,13 @@ const SHARE_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" str
 /* v305: «1 Porzione in Alimento»: apre Aggiungi Alimento (modalità manuale) con la scheda già compilata: nome della ricetta, «1 porzione», kcal e macro di una porzione, note vuote.
    Il tasto è disattivato se negli Alimenti c'è già un alimento con lo stesso nome; se quell'alimento viene eliminato torna attivo. */
 const nmKey=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');
-const recIsFood=r=>!!(r&&nmKey(r.nome)&&S.foods.some(x=>nmKey(x.nome)===nmKey(r.nome)));
-function rec2food(r){const n=Math.max(1,+r.porzioni||1),it=r.items||r.ingredienti||[],t=sum(it),div=r.items?n:1,c={nome:titleCase((r.nome||'').trim().replace(/\s+/g,' ')),riferimento:'1 porzione',note:''};
-  FKEYS.forEach(([k])=>{const v=t[k];c[k]=v==null?null:(k==='sale'?Math.round(v/div*100)/100:Math.round(v/div*10)/10)});c.kcal=t.kcal==null?null:Math.round(t.kcal/div);foodSheet(null,c);toast('1 porzione della ricetta diventa un alimento',3000)} /* v447 */
+const recIsFood=r=>!!(r&&(S.foods.some(x=>x.ricettaId&&x.ricettaId===r.id)||(nmKey(r.nome)&&S.foods.some(x=>nmKey(x.nome)===nmKey(r.nome)))));
+/* v481: valori di una porzione (usati da «Porzione in Alimenti» e dall'aggiornamento degli alimenti collegati) */
+function recPorz(r){const n=Math.max(1,+r.porzioni||1),it=r.items||r.ingredienti||[],t=sum(it),div=r.items?n:1,c={nome:titleCase((r.nome||'').trim().replace(/\s+/g,' '))};
+  FKEYS.forEach(([k])=>{const v=t[k];c[k]=v==null?null:(k==='sale'?Math.round(v/div*100)/100:Math.round(v/div*10)/10)});c.kcal=t.kcal==null?null:Math.round(t.kcal/div);return c}
+function rec2food(r){const c={...recPorz(r),riferimento:'1 porzione',note:'',ricettaId:r.id};foodSheet(null,c);toast('1 porzione della ricetta diventa un alimento',3000)} /* v447; v481: ricettaId = collegamento alla ricetta */
+/* v481: dopo il salvataggio di una ricetta, gli alimenti nati da lei («Porzione in Alimenti», campo ricettaId) prendono nome, kcal e macro di una porzione; note e foto restano. Il Diario non cambia. */
+function recSyncFoods(r){let n=0;S.foods.forEach(f=>{if(f.ricettaId!==r.id)return;const c=recPorz(r);f.nome=c.nome;f.riferimento='1 porzione';FKEYS.forEach(([k])=>f[k]=c[k]);n++});return n}
 function recShareText(r){const n=Math.max(1,+r.porzioni||1),it=r.items||[],t=sum(it),g=(k)=>t[k]==null?'—':fk(k,t[k])+' g',p=k=>t[k]==null?'—':fk(k,t[k]/n)+' g';
   const L=[`🍽️ *${titleCase(r.nome||'Ricetta')}*`,`${n} ${n===1?'porzione':'porzioni'}`,''];
   if(it.length){L.push('*Ingredienti (ricetta intera)*');it.forEach(i=>L.push(`• ${i.nome}${i.quantita?' – '+i.quantita:''} – ${f0(i.kcal)} kcal`));L.push('',`*Totale ricetta: ${f0(t.kcal)} kcal*`,
@@ -2647,8 +2658,8 @@ async function recSend(){const ta=$('#rMsg'),text=(ta.value||'').trim();if(!text
 function recSave(){if(!RD)return;if(!RD.nome.trim()){toastErr('Manca il nome della ricetta');return}if(!RD.items.length){toastErr('Serve inserire almeno un alimento nella lista');return}const d=RD,n=d.porzioni;
   const per=d.items.map(i=>{const o={...i};KEYS.forEach(k=>{if(o[k]!=null)o[k]=o[k]/n});return o});
   const rec={id:d.id||('r'+Date.now()),nome:d.nome.trim(),porzioni:n,items:d.items,ingredienti:per,note:d.note||'',chat:recChatTables(d),ts:Date.now()};
-  const i=S.recipes.findIndex(x=>x.id===rec.id);if(i>=0)S.recipes[i]=rec;else S.recipes.push(rec);
-  save();RD=null;closeSheet();go('ricette');toast(i>=0?'Ricetta aggiornata':'Ricetta salvata')}
+  const i=S.recipes.findIndex(x=>x.id===rec.id);if(i>=0)S.recipes[i]=rec;else S.recipes.push(rec);const nf=recSyncFoods(rec);/* v481 */
+  save();RD=null;closeSheet();go('ricette');toast(i>=0?(nf?'Ricetta e alimento aggiornati':'Ricetta aggiornata'):'Ricetta salvata')}
 function foodForm(f){foodSheet(f)}
 async function foodSheet(f,pre){
   const ph={tabella:null,confezione:null,confezione2:null,confezione3:null};
@@ -2699,7 +2710,7 @@ async function foodSheet(f,pre){
       if(!String(card.riferimento||'').trim()){st='Scrivi a cosa sono riferiti i valori (per esempio 100 g o 1 porzione).';draw();return}
       const id=(f&&f.id)||('f'+Date.now());const old=S.foods.find(x=>x.id===id);const foto={...(old&&old.foto||{})};
       for(const k of PHK){const key=id+'_'+k;if(ph[k]){await IDB.put(key,ph[k]);foto[k]=key}else if(foto[k]){await IDB.del(foto[k]);delete foto[k]}}
-      const rec={id,nome,riferimento:String(card.riferimento||'').trim(),note:String(card.note||'').trim(),foto};FKEYS.forEach(([k])=>rec[k]=nn(card[k]));fixMacros(rec);
+      const rec={id,nome,riferimento:String(card.riferimento||'').trim(),note:String(card.note||'').trim(),foto};FKEYS.forEach(([k])=>rec[k]=nn(card[k]));fixMacros(rec);if(!old&&pre&&pre.ricettaId)rec.ricettaId=pre.ricettaId;/* v481 */
       if(old)Object.assign(old,rec);else S.foods.push(rec);save();closeSheet();go('alimenti');toast(old?'Alimento aggiornato':'Alimento salvato')};
   };
   const draw0=draw;draw=()=>{const ae=document.activeElement,id=ae&&ae.id,ss=ae&&ae.selectionStart,se=ae&&ae.selectionEnd,sc=$('#sheet').scrollTop;draw0();bindSave();ffCan();$('#sheet').oninput=()=>{if($('#ffSave'))ffCan()};$('#sheet').scrollTop=sc;fJmp();if(id&&$('#'+id)&&$('#sheet').contains($('#'+id))){const el=$('#'+id);el.focus({preventScroll:true});try{if(ss!=null)el.setSelectionRange(ss,se)}catch(e){}}};
