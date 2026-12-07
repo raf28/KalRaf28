@@ -1280,9 +1280,17 @@ html:not(.lightmode) .mora .mnm,html:not(.lightmode) .mora b,html:not(.lightmode
 #v-alimenti details.food summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #v-alimenti details.food summary .nm{padding-right:40px} /* spazio per i tre puntini, uguale da chiusa e da aperta: il titolo non si sposta */
 /* v481: Alimenti, bollino «Ricette» sugli alimenti nati da una ricetta (stessa icona e scritta della voce Ricette della barra in basso non selezionata); a destra, fermo da chiusa e da aperta, staccato dai tre puntini */
-#v-alimenti details.food .rbadge{position:absolute;top:3px;right:62px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.15;color:light-dark(#4a5a4f,#fff);pointer-events:none}
+#v-alimenti details.food .rbadge{position:absolute;top:10px;right:45px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:13px;line-height:1.15;color:light-dark(#4a5a4f,#fff);pointer-events:none}
 #v-alimenti details.food .rbadge svg{width:26px;height:26px;stroke-width:2.4}
-#v-alimenti details.food.fric summary .nm{padding-right:104px}
+#v-alimenti details.food.fric summary .nm{padding-right:74px}
+#v-alimenti details.food:not([open]) .rbadge{display:none} /* v482: bollino solo a pillola aperta, più vicino ai tre puntini (distanza dimezzata) e allineato in alto con il primo puntino */
+/* v482: tondo «Porzione in Alimenti» nella ricetta aperta: stesso aspetto del tasto microfono */
+.lt.r2fl{position:relative}
+.r2fb{position:absolute;left:0;top:-6px;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background-color:light-dark(#436955,#1f4d35);background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.18),0 2px 5px rgba(0,0,0,.28)}
+.r2fb svg{width:30px;height:30px}
+.r2fb:active,.r2fb.pressed{transform:translateY(1px) scale(.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.25)}
+.r2fb.dis{opacity:.42}
+/* v482: il fondo del tondo è allineato alla base delle lettere di «TOTALE KCAL E MACRO» (seconda riga del titolo); il nome sotto ha tutta la larghezza */
 /* v442: voce disattivata nel menu */
 .hmenu .hmi.dis{opacity:.42}
 /* v441: blocco «1 porzione» della ricetta aperta: spazio sopra raddoppiato (10→20 px) e tre puntini a fianco */
@@ -1465,7 +1473,7 @@ window.addEventListener('error',()=>hideSplash());</script>
           <button class="btn bad" id="resetApp">Reset App</button>
           <p class="hm" style="margin-bottom:0;text-align:center">(scollega l'account Google e cancella tutti i dati)<br>Cancella solo i dati su questo telefono:<br>i backup su Drive restano.</p>
         </div>
-        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 481</p>
+        <p class="hm"><span style="color:light-dark(#a8740a,#e2b43c)">* I Valori Nutrizionali Generici sono stime del modello</span><br>Versione App: 482</p>
       </div>
       <div class="applybar"><button class="btn" id="apply">Applica e torna al Diario</button></div>
     </section>
@@ -2306,7 +2314,7 @@ document.addEventListener('click',e=>{
     let lim=0;try{const tn=[...b.childNodes].find(n=>n.nodeType===3),rg=document.createRange();rg.setStart(tn,0);rg.setEnd(tn,3);lim=rg.getBoundingClientRect().right+4}catch(_){}
     if(e.target.closest('.pl')||(lim&&e.clientX<=lim))return addRecipeStart();return}
   if(b.dataset.sharerecipe){const r=S.recipes.find(x=>x.id===b.dataset.sharerecipe);if(r)shareRecipe(r);return}
-  if(b.dataset.rec2food){const r=S.recipes.find(x=>x.id===b.dataset.rec2food);if(r&&!recIsFood(r))rec2food(r);return}
+  if(b.dataset.rec2food){const r=S.recipes.find(x=>x.id===b.dataset.rec2food);if(r){if(recIsFood(r))toast('Negli Alimenti esiste già un alimento con questo nome');else rec2food(r)}return}/* v482: tondo sbiadito → avviso */
   if(b.dataset.editrecipe){const r=S.recipes.find(x=>x.id===b.dataset.editrecipe);if(r)recEditor(r);return}
   if(b.dataset.delrecipe){recDel(b.dataset.delrecipe);return}
   if(b.id==='addFood'){/* v255: si apre toccando il cerchio + e la parte della scritta fino alla seconda «g» di «Aggiungi» (testo «Agg»); il resto della pillola non fa nulla */
@@ -2444,7 +2452,7 @@ function renderRecipes(){fdKill();
   list.forEach(r=>{const L=letterOf(r.nome||'?');if(L!==cur){cur=L;h+=`<div class="letter">${L}</div>`}const ing=r.items||r.ingredienti||[],n=r.items?(r.porzioni||1):1,t=sum(ing);t.kcal=t.kcal/n;
     h+=`<details class="card food" data-rid="${esc(r.id)}"><summary><span class="nm">${esc(r.nome)}</span><span class="kv"><b>${f0(t.kcal)} kcal</b><small>per porzione</small></span></summary>
     <button class="hmore" data-rmenu="${esc(r.id)}" aria-label="Altre azioni">${DOTS_SVG}</button>
-    ${r.items?`<div class="mbox rview">${mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'})}</div>${recNoteBox(r,false).replace('card mbox rnotebox','mbox rview rnotebox')}${(r.porzioni||1)>1?`<div class="mbox rview rpor1">${porzBox(r.items,r.porzioni||1,r)}</div>`:''}`
+    ${r.items?`<div class="mbox rview">${(r.porzioni||1)>1?mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'}):r2fBtn(r,mealBoxHTML(r.items,'ricetta',false,null,null,null,{title:recTitle(r),sumLabel:'Totale kcal RICETTA'}))}</div>${recNoteBox(r,false).replace('card mbox rnotebox','mbox rview rnotebox')}${(r.porzioni||1)>1?`<div class="mbox rview rpor1">${r2fBtn(r,porzBox(r.items,r.porzioni||1,r))}</div>`:''}`
       :(ing.length?`<div class="hm" style="margin-top:8px">${ing.map(i=>`• ${esc(i.nome)} ${esc(i.quantita||'')} — ${f0(i.kcal)} kcal`).join('<br>')}</div>`:'')}
     <div style="height:22px"></div></details>`});
   $('#recList').innerHTML=h;
@@ -2463,7 +2471,7 @@ function porzBox(items,n,d){const t=sum(items),p={};KEYS.forEach(k=>p[k]=t[k]==n
 const TC_MIN=new Set(['di','a','da','in','con','su','per','tra','fra','e','ed','o','al','allo','alla','ai','agli','alle','del','dello','della','dei','degli','delle','dal','dallo','dalla','dai','dagli','dalle','nel','nello','nella','nei','negli','nelle','sul','sullo','sulla','sui','sugli','sulle','col','coi','il','lo','la','i','gli','le','un','uno','una','d','l','all','dall','dell','nell','sull']);
 const titleCase=t=>String(t||'').toLowerCase().replace(/[\p{L}\p{N}]+/gu,(w,i)=>i>0&&TC_MIN.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1));
 const recNm=(d,noP)=>{const n=Math.max(1,+d.porzioni||1),nm=(d.nome||'').trim();if(noP)return nm?`<span class="rtn">${esc(titleCase(nm))}</span>`:'';return`<span class="rtn">${nm?esc(titleCase(nm))+' ':''}(${n} ${n===1?'Porzione':'Porzioni'})</span>`};
-const recTitle=d=>`Ricetta<br>${(d.nome||'').trim()?recNm(d):'<span class="rmiss rmt">* Manca il nome della ricetta</span>'}<br>Totale kcal e macro`;/* v399: senza nome, al posto del nome compare l'avviso rosso */
+const recTitle=d=>`Ricetta<br>Totale kcal e macro<br>${(d.nome||'').trim()?recNm(d):'<span class="rmiss rmt">* Manca il nome della ricetta</span>'}`;/* v482: ordine uguale ovunque: Ricetta / Totale kcal e macro / nome (come «1 porzione») *//* v399: senza nome, al posto del nome compare l'avviso rosso */
 const recEmptyBox=d=>`<div class="lt">${recTitle(d)}</div><div class="rmiss rmi">* Serve inserire almeno un alimento nella lista</div>`;
 /* v295: tre cornici distinte. Ricetta: com'era; Note: gialla (quella di «valore generico»), titolo «Note» + nome; 1 porzione: verde di «Nuova Giornata Alimentare», titolo «1 porzione» in verde, «Totale kcal e macro», nome in verde */
 /* v296: le note come elenco, una per riga, nello stile della tabella della ricetta; nell'editor e in chat ogni nota ha la X verde (con conferma) */
@@ -2548,6 +2556,8 @@ const recIsFood=r=>!!(r&&(S.foods.some(x=>x.ricettaId&&x.ricettaId===r.id)||(nmK
 /* v481: valori di una porzione (usati da «Porzione in Alimenti» e dall'aggiornamento degli alimenti collegati) */
 function recPorz(r){const n=Math.max(1,+r.porzioni||1),it=r.items||r.ingredienti||[],t=sum(it),div=r.items?n:1,c={nome:titleCase((r.nome||'').trim().replace(/\s+/g,' '))};
   FKEYS.forEach(([k])=>{const v=t[k];c[k]=v==null?null:(k==='sale'?Math.round(v/div*100)/100:Math.round(v/div*10)/10)});c.kcal=t.kcal==null?null:Math.round(t.kcal/div);return c}
+/* v482: tondo «Porzione in Alimenti» nella ricetta aperta (come il tasto microfono, mela col + bianca), a sinistra del titolo del blocco «1 porzione» (o della ricetta, se è da 1 porzione); sbiadito se l'alimento esiste già */
+function r2fBtn(r,html){const dz=recIsFood(r),b=`<button type="button" class="r2fb${dz?' dis':''}" data-rec2food="${esc(r.id)}" aria-label="Porzione in Alimenti"${dz?' aria-disabled="true"':''}>${HM_ICO.food}</button>`;return html.replace('<div class="lt">','<div class="lt r2fl">'+b)}
 function rec2food(r){const c={...recPorz(r),riferimento:'1 porzione',note:'',ricettaId:r.id};foodSheet(null,c);toast('1 porzione della ricetta diventa un alimento',3000)} /* v447; v481: ricettaId = collegamento alla ricetta */
 /* v481: dopo il salvataggio di una ricetta, gli alimenti nati da lei («Porzione in Alimenti», campo ricettaId) prendono nome, kcal e macro di una porzione; note e foto restano. Il Diario non cambia. */
 function recSyncFoods(r){let n=0;S.foods.forEach(f=>{if(f.ricettaId!==r.id)return;const c=recPorz(r);f.nome=c.nome;f.riferimento='1 porzione';FKEYS.forEach(([k])=>f[k]=c[k]);n++});return n}
